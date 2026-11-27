@@ -1,0 +1,106 @@
+n sebagai admin.
+10. Cara menambah kategori.
+11. Cara menambah produk.
+12. Cara memasukkan tautan E-Katalog.
+13. Cara mengganti logo.
+14. Cara mengganti kontak WhatsApp.
+15. Cara menjalankan pengujian.
+16. Cara menyiapkan aplikasi untuk deployment.
+
+Jangan memasukkan password atau APP_KEY asli ke dokumentasi.
+
+## 25. TAHAP PENGEMBANGAN
+
+Kerjakan secara berurutan.
+
+TAHAP 1 — Audit lingkungan
+- Periksa PHP, Composer, Node.js, NPM, MySQL, dan proyek yang sudah ada.
+- Periksa kompatibilitas versi.
+- Laporkan masalah yang perlu diperbaiki.
+
+TAHAP 2 — Setup Laravel + React
+- Siapkan Laravel React Starter Kit.
+- Konfigurasi Inertia dan Tailwind.
+- Pastikan halaman awal dapat berjalan.
+
+TAHAP 3 — Database
+- Konfigurasi MySQL.
+- Buat migration dan relasi.
+- Jalankan migrasi setelah koneksi benar.
+
+TAHAP 4 — Desain dasar
+- Pasang logo.
+- Navbar.
+- Footer.
+- Layout responsif.
+- Tombol WhatsApp.
+
+TAHAP 5 — Halaman perusahaan
+- Beranda.
+- Profil Perusahaan.
+- Kontak.
+
+TAHAP 6 — Katalog produk
+- Kategori.
+- Daftar produk.
+- Pencarian.
+- Filter.
+- Pagination.
+
+TAHAP 7 — Detail produk
+- Spesifikasi.
+- Galeri gambar.
+- Link E-Katalog.
+- Pertanyaan produk via WhatsApp.
+
+TAHAP 8 — Admin
+- Login.
+- Dashboard.
+- CRUD kategori.
+- CRUD produk.
+- Upload gambar.
+
+TAHAP 9 — Pengujian
+- Perbaikan error.
+- Pengujian fitur.
+- Pemeriksaan responsivitas.
+- Pemeriksaan keamanan dasar.
+
+TAHAP 10 — Dokumentasi
+- README.
+- Cara menjalankan proyek.
+- Cara mengelola data.
+- Persiapan deployment.
+
+## 26. ATURAN KERJA CURSOR AGENT
+
+PENTING:
+
+Jangan langsung mengerjakan semua tahap.
+
+Saat pertama kali menerima prompt ini:
+
+1. Analisis kebutuhan dan periksa struktur folder proyek.
+2. Periksa apakah Laravel, React, dan MySQL sudah dikonfigurasi.
+3. Buat rencana implementasi dan struktur file yang diperlukan.
+4. Jelaskan hasil pemeriksaan kepada saya.
+5. Mulai TAHAP 1 saja.
+6. Untuk tindakan berisiko atau destruktif, mintalah persetujuan sebelum menjalankannya.
+7. Setelah Tahap 1 selesai, tampilkan hasil dan instruksi pemeriksaan.
+8. Tunggu perintah "LANJUT TAHAP 2" sebelum melanjutkan.
+
+Pada setiap tahap, jelaskan:
+- Tujuan pengerjaan.
+- File yang dibuat atau diubah.
+- Fungsi file tersebut.
+- Perintah terminal yang dijalankan.
+- Hasil pengujian.
+- Error yang ditemukan.
+- Cara saya memeriksa hasilnya sendiri.
+
+Pastikan seluruh pengembangan menggunakan informasi resmi CV. Raksa Jaya Perdana yang telah saya berikan.
+
+Tujuan akhir adalah menghasilkan website Company Profile & Katalog Produk Komputer yang profesional, mudah dikelola, aman, dan siap dikembangkan untuk penggunaan perusahaan.
+
+**SEKARANG MULAI DENGAN AUDIT LINGKUNGAN DAN TAHAP 1 SAJA.**
+</user_query>

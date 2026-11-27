@@ -1,0 +1,27 @@
+## 15. INTEGRASI WHATSAPP BUSINESS
+
+Gunakan nomor:
+
+6281334179410
+
+Nama kontak:
+Tim Marketing Ganesa Pradana
+
+Fitur WhatsApp:
+- Tombol WhatsApp pada navbar atau hero.
+- Floating WhatsApp button.
+- Tombol WhatsApp pada halaman Kontak.
+- Tombol Tanya Produk pada halaman detail.
+
+Untuk pertanyaan umum, gunakan pesan awal:
+
+"Halo Tim Marketing Ganesa Pradana, saya ingin bertanya mengenai produk CV. Raksa Jaya Perdana."
+
+Untuk pertanyaan produk, buat pesan otomatis yang menyertakan nama produk:
+
+"Halo Tim Marketing Ganesa Pradana, saya ingin bertanya mengenai produk [Nama Produk] dari CV. Raksa Jaya Perdana."
+
+Gunakan URL encoding yang benar.
+
+Jangan mengirim pesan secara otomatis tanpa tindakan pengguna.
+

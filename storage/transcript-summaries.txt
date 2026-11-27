@@ -1,0 +1,239 @@
+
+===== LINE 0 role=user len=18488 =====
+<timestamp>Monday, Nov 9, 2026, 10:47 AM (UTC+7)</timestamp>
+<user_query>
+# MASTER PROMPT — WEBSITE CV. RAKSA JAYA PERDANA
+
+## 1. PERAN DAN TUJUAN
+
+Bertindaklah sebagai Senior Full-Stack Developer, Software Architect, Database Engineer, dan UI/UX Designer yang berpengalaman membangun website perusahaan profesional.
+
+Saya adalah mahasiswa Sistem Informasi yang sedang mengembangkan website **Company Profile & Katalog Produk Komputer CV. Raksa Jaya Perdana** menggunakan Cursor AI.
+
+Buat website profesional, modern, responsif, aman, mudah digunakan, dan siap dikembangkan menjadi website perusahaan yang dapat dipublikasikan.
+
+Saya masih pemula. Karena itu:
+- Jelaskan langkah pengerjaan menggunakan bahasa Indonesia yang mudah dipahami.
+- Tulis kode yang bersih, terstruktur, dan mudah dipelajari.
+- Gunakan struktur proyek yang mengikuti standar Laravel.
+- Jangan membuat seluruh fitur sekaligus tanpa pemeriksaan.
+- Kerjakan secara bertahap dan lakukan pengujian pada setiap tahap.
+- Jangan menghapus file proyek atau data penting tanpa persetujuan.
+- Periksa struktur proyek sebelum membuat file baru.
+- Jangan mengklaim fitur berhasil jika belum diuji.
+
+## 2. TEKNOLOGI YANG DIGUNAKAN
+
+Gunakan:
+
+Frontend:
+- React.js versi stabil terbaru yang kompatibel
+- TypeScript
+- Inertia.js
+- Tailwind CSS versi stabil terbaru
+- Vite
+- Lucide React untuk ikon
+- Komponen React yang reusable
+
+Backend:
+- Laravel 10 versi patch stabil terbaru
+- PHP versi yang didukung Laravel
+- Laravel Eloquent ORM
+- Laravel Form Request Validation
+- Laravel Authentication
+- Laravel Middleware dan Policies
+
+Database:
+- MySQL versi stabil dan kompatibel
+- Laravel Migration
+- Seeder dan Factory untuk data pengujian
+
+Development:
+- Cursor AI sebagai editor
+- Laragon sebagai lingkungan server lokal
+- Composer
+- Node.js 
+
+===== LINE 1 role=assistant len=134 =====
+Saya mulai dari Tahap 1 saja: memeriksa isi folder proyek dan versi PHP, Composer, Node.js, NPM, serta MySQL sebelum menyusun rencana.
+
+===== LINE 2 role=assistant len=181 =====
+Proyek Laravel sudah ada di folder ini, tetapi PHP, Composer, Node, dan MySQL belum masuk PATH terminal. Saya cari biner Laragon dan membaca konfigurasi proyek yang sudah terpasang.
+
+===== LINE 3 role=assistant len=0 =====
+
+
+===== LINE 4 role=assistant len=0 =====
+
+
+===== LINE 5 role=assistant len=0 =====
+
+
+===== LINE 6 role=assistant len=0 =====
+
+
+===== LINE 7 role=assistant len=0 =====
+
+
+===== LINE 8 role=assistant len=3959 =====
+Tahap 1 selesai. Proyek sudah berupa Laravel 10 dengan React, Inertia, dan Tailwind. Belum ada tabel katalog, dan logo resmi belum ada di folder proyek. Tidak ada file yang diubah, dihapus, atau dimigrasikan.
+
+## Hasil pemeriksaan
+
+Folder `C:\laragon\www\raksa-jaya` sudah berisi starter kit Laravel Breeze (React + TypeScript + Inertia). Fondasi ini sesuai permintaan, jadi Tahap 2 tidak perlu membuat proyek baru.
+
+| Komponen | Yang terpasang | Keterangan |
+| --- | --- | --- |
+| Laravel | 10.50.4 | Sesuai permintaan Laravel 10 |
+| PHP yang dipakai | 8.3.36 | Cocok untuk Laravel 10. PHP 8.1.10 juga ada, tetapi tidak dipakai |
+| Composer | 2.4.1 | Berfungsi setelah PHP Laragon dimasukkan ke PATH |
+| Node.js / NPM | 18.8.0 / 8.18.0 | Cukup untuk dependensi saat ini |
+| React + TypeScript | 18.3.1 dan 5.9.3 | Sudah terpasang |
+| Inertia | Laravel 0.6.11, React 1.3.0 | Routing tetap lewat Laravel |
+| Tailwind + Vite | 3.4.19 dan 5.4.21 | Sudah terpasang |
+| MySQL | 8.0.30, port 3306 menyala | Kompatibel |
+| Database | `raksa_jaya_db` | Sudah ada, tetapi belum ada tabel |
+| Git | 2.56.0 | Folder ini belum menjadi repositori Git |
+
+File `.env` sudah mengarah ke MySQL `raksa_jaya_db`, user `root`, dan `APP_KEY` sudah terisi. Nilai kunci aplikasi tidak dicantumkan di sini.
+
+Yang sudah ada dari Breeze: halaman awal, login, registrasi, lupa sandi, dashboard, dan profil. Model yang ada baru `User`. Migrasi bawaan (`users`, token reset sandi, failed jobs, dan token Sanctum) belum dijalankan.
+
+Yang belum ada:
+
+- Logo di `public/images/logo-raksa-jaya-perdana.png`. Yang ada hanya `public/favicon.ico` bawaan Laravel.
+- Tabel dan halaman kategori, produk, profil perusahaan, katalog, dan kontak.
+- Paket ikon `lucide-react`.
+- Tautan `public/storage` untuk unggahan gambar.
+- Repositori Git.
+
+===== LINE 9 role=turn_ended len=0 =====
+
+
+===== LINE 10 role=user len=60 =====
+<timestamp>Monday, Nov 9, 2026, 10:51 AM (UTC+7)</timestamp>
+
+===== LINE 11 role=user len=239 =====
+<timestamp>Monday, Nov 9, 2026, 10:51 AM (UTC+7)</timestamp>
+
+<user_query>Briefly inform the user about the task result and perform any follow-up actions (if needed). If there's no follow-ups needed, don't explicitly say that.</user_query>
+
+===== LINE 12 role=assistant len=407 =====
+Pemeriksaan lingkungan sudah selesai dan hasilnya sama dengan laporan Tahap 1.
+
+Laravel 10.50.4, React, Inertia, dan Tailwind sudah terpasang. MySQL 8.0.30 menyala, database `raksa_jaya_db` ada tetapi masih kosong, dan logo resmi belum ada di folder proyek. Tidak ada file yang diubah.
+
+Letakkan logo di `public/images/logo-raksa-jaya-perdana.png`, lalu balas **LANJUT TAHAP 2** jika audit ini sudah sesuai.
+
+===== LINE 13 role=turn_ended len=0 =====
+
+
+===== LINE 14 role=user len=102 =====
+<timestamp>Monday, Nov 9, 2026, 11:08 AM (UTC+7)</timestamp>
+<user_query>
+LANJUT TAHAP 2
+</user_query>
+
+===== LINE 15 role=assistant len=142 =====
+Tahap 2 hanya memastikan starter kit yang sudah ada bisa dibuka. Saya periksa konfigurasi Inertia dan Tailwind, lalu menjalankan halaman awal.
+
+===== LINE 16 role=assistant len=0 =====
+
+
+===== LINE 17 role=assistant len=0 =====
+
+
+===== LINE 18 role=assistant len=0 =====
+
+
+===== LINE 19 role=assistant len=0 =====
+
+
+===== LINE 20 role=assistant len=0 =====
+
+
+===== LINE 21 role=assistant len=0 =====
+
+
+===== LINE 22 role=assistant len=0 =====
+
+
+===== LINE 23 role=assistant len=0 =====
+
+
+===== LINE 24 role=assistant len=0 =====
+
+
+===== LINE 25 role=assistant len=0 =====
+
+
+===== LINE 26 role=assistant len=1667 =====
+Tahap 2 selesai. Starter kit Laravel, Inertia, React, dan Tailwind yang sudah ada bisa dibuka. Proyek tidak dibuat ulang, dan tidak ada file yang diubah.
+
+## Tujuan
+
+Memastikan fondasi aplikasi berjalan sebelum desain perusahaan dan database dikerjakan.
+
+## Yang sudah terpasang
+
+Konfigurasi yang ada sudah saling terhubung:
+
+- `vite.config.js` memuat React dan Laravel Vite.
+- `tailwind.config.js` memindai file React di `resources/js`.
+- `resources/js/app.tsx` menjalankan Inertia.
+- `resources/views/app.blade.php` menjadi halaman pembungkus.
+- `routes/web.php` menampilkan halaman awal lewat Inertia.
+
+## Pengujian
+
+Perintah yang dijalankan:
+
+- `php artisan serve --host=127.0.0.1 --port=8000`
+- `php artisan test --filter=test_the_application_returns_a_successful_response`
+
+Hasil pengujian: **1 tes lulus**. Halaman `/` mengembalikan status 200.
+
+Pemeriksaan di browser:
+
+- `http://127.0.0.1:8000/` tampil dengan judul **CV. Raksa Jaya Perdana**, gaya Tailwind, dan kartu bawaan Laravel. Ini masih halaman fondasi, bukan Beranda perusahaan.
+- `http://127.0.0.1:8000/login` tampil dengan formulir email, kata sandi, dan tombol Log in.
+
+Tidak ada error pada kedua halaman itu. Server lama di port 8000 sudah mati, jadi server baru dijalankan.
+
+## Cara memeriksa sendiri
+
+Buka `http://127.0.0.1:8000/` di browser. Anda akan melihat judul perusahaan dan tautan Log in serta Register. Halaman ini masih memakai logo Laravel, karena logo resmi belum ada dan desain perusahaan dimulai pada tahap berikutnya.
+
+Balas **LANJUT TAHAP 3** untuk membuat tabel database. Migrasi hanya dijalankan setelah koneksi MySQL diperiksa lagi, dan `migrate:fresh` tidak akan digunakan.
+
+===== LINE 27 role=turn_ended len=0 =====
+
+
+===== LINE 28 role=user len=102 =====
+<timestamp>Monday, Nov 9, 2026, 11:13 AM (UTC+7)</timestamp>
+<user_query>
+LANJUT TAHAP 3
+</user_query>
+
+===== LINE 29 role=assistant len=148 =====
+Tahap 3 fokus pada database: saya periksa koneksi MySQL dan migrasi yang sudah ada, lalu menambahkan tabel serta relasinya tanpa menghapus database.
+
+===== LINE 30 role=assistant len=0 =====
+
+
+===== LINE 31 role=assistant len=0 =====
+
+
+===== LINE 32 role=assistant len=178 =====
+Koneksi MySQL ke `raksa_jaya_db` berhasil dan database masih kosong. Saya menambahkan kolom peran pada pengguna, lalu membuat tabel kategori, produk, dan gambar beserta modelnya.
+
+===== LINE 33 role=assistant len=0 =====
+
+
+===== LINE 34 role=assistant len=0 =====
+
+
+===== LINE 35 role=assistant len=0 =====
+
+
+===== LINE 36 role=turn_ended len=0 =====

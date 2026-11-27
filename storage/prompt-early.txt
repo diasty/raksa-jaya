@@ -1,0 +1,262 @@
+===== HEADINGS =====
+# MASTER PROMPT — WEBSITE CV. RAKSA JAYA PERDANA
+## 1. PERAN DAN TUJUAN
+## 2. TEKNOLOGI YANG DIGUNAKAN
+## 3. IDENTITAS PERUSAHAAN
+## 4. LOGO PERUSAHAAN
+## 5. VISI PERUSAHAAN
+## 6. MISI PERUSAHAAN
+## 7. KONSEP DESAIN WEBSITE
+## 8. STRUKTUR MENU WEBSITE
+## 9. HALAMAN BERANDA
+## 10. HALAMAN PROFIL PERUSAHAAN
+## 11. HALAMAN KATALOG PRODUK
+## 12. KATEGORI PRODUK
+## 13. HALAMAN DETAIL PRODUK
+## 14. INTEGRASI E-KATALOG
+## 15. INTEGRASI WHATSAPP BUSINESS
+## 16. HALAMAN KONTAK
+## 17. DATABASE MYSQL
+## 18. DASHBOARD ADMIN
+## 19. UPLOAD GAMBAR
+## 20. SEO DAN PERFORMA
+## 21. STRUKTUR KODE
+## 22. DATA DEMO
+## 23. PENGUJIAN
+## 24. DOKUMENTASI
+## 25. TAHAP PENGEMBANGAN
+## 26. ATURAN KERJA CURSOR AGENT
+
+===== 2 to 10 =====
+## 2. TEKNOLOGI YANG DIGUNAKAN
+
+Gunakan:
+
+Frontend:
+- React.js versi stabil terbaru yang kompatibel
+- TypeScript
+- Inertia.js
+- Tailwind CSS versi stabil terbaru
+- Vite
+- Lucide React untuk ikon
+- Komponen React yang reusable
+
+Backend:
+- Laravel 10 versi patch stabil terbaru
+- PHP versi yang didukung Laravel
+- Laravel Eloquent ORM
+- Laravel Form Request Validation
+- Laravel Authentication
+- Laravel Middleware dan Policies
+
+Database:
+- MySQL versi stabil dan kompatibel
+- Laravel Migration
+- Seeder dan Factory untuk data pengujian
+
+Development:
+- Cursor AI sebagai editor
+- Laragon sebagai lingkungan server lokal
+- Composer
+- Node.js versi LTS
+- NPM
+- Git
+
+Gunakan Laravel React Starter Kit resmi sebagai fondasi bila proyek belum dibuat.
+
+Utamakan arsitektur Laravel + Inertia + React dalam satu aplikasi, bukan membuat dua proyek backend dan frontend terpisah.
+
+Jangan menggunakan React Router bila routing melalui Laravel dan Inertia sudah mencukupi.
+
+Periksa versi teknologi dan kompatibilitas dependensi sebelum instalasi.
+
+## 3. IDENTITAS PERUSAHAAN
+
+Nama perusahaan:
+CV. Raksa Jaya Perdana
+
+Bidang usaha:
+Penjualan alat komputer, perangkat teknologi informasi, perlengkapan komputer, serta layanan yang berhubungan dengan teknologi informasi dan kelistrikan.
+
+Alamat:
+Perumahan Griya Mentari Blok H-1,
+Desa/Kelurahan Sambirejo,
+Kecamatan Gampengrejo,
+Kabupaten Kediri,
+Provinsi Jawa Timur,
+Kode Pos 64182.
+
+Email:
+cvraksajayaperdana@gmail.com
+
+WhatsApp Business:
++62 813-3417-9410
+
+Nama kontak:
+Tim Marketing Ganesa Pradana
+
+Link WhatsApp:
+https://wa.me/6281334179410
+
+Gunakan seluruh informasi tersebut secara konsisten pada halaman Kontak, footer, dan bagian lain yang relevan.
+
+Jangan membuat nomor telepon, alamat cabang, sertifikasi, atau legalitas tambahan yang belum saya berikan.
+
+## 4. LOGO PERUSAHAAN
+
+Saya telah menyediakan logo resmi CV. Raksa Jaya Perdana.
+
+Simpan logo pada:
+
+public/images/logo-raksa-jaya-perdana.png
+
+Gunakan logo tersebut pada:
+- Navbar
+- Footer
+- Halaman login admin
+- Favicon jika formatnya sesuai
+- Metadata dan branding website
+
+Pertahankan bentuk, warna, dan proporsi asli logo.
+
+Jangan membuat logo baru, mengganti warna logo, atau menggunakan logo perusahaan lain.
+
+Jika file logo belum tersedia dalam folder proyek, minta saya menempatkannya terlebih dahulu.
+
+## 5. VISI PERUSAHAAN
+
+Tampilkan visi berikut pada halaman Profil Perusahaan:
+
+"Membawa kebaikan dan manfaat bagi kehidupan masyarakat dengan memegang teguh integritas di bidang kelistrikan dan teknologi informasi, serta memberikan kesempatan lapangan pekerjaan bagi sumber daya manusia potensial di bidang teknologi informasi."
+
+## 6. MISI PERUSAHAAN
+
+Tampilkan lima misi berikut:
+
+1. Didukung oleh sistem pendukung yang akuntabel dan kredibel.
+2. Membantu mewujudkan harapan dan kebutuhan pelanggan.
+3. Didukung oleh tenaga ahli dan terampil di setiap bidangnya.
+4. Memberikan saran dan solusi terbaik untuk setiap permasalahan pelanggan.
+5. Menyediakan konsultasi di bidang teknologi informasi, komunikasi, data, dan kelistrikan.
+
+Gunakan desain kartu atau daftar yang profesional dan mudah dibaca.
+
+## 7. KONSEP DESAIN WEBSITE
+
+Tema:
+Modern Corporate Technology & IT Supplier.
+
+Karakter desain:
+- Profesional
+- Modern
+- Minimalis
+- Elegan
+- Bersih
+- Responsif
+- Mudah digunakan
+- Cocok untuk perusahaan penyedia perangkat komputer
+
+Warna:
+- Navy: #142B49
+- Biru utama: #2563EB
+- Abu-abu muda: #F3F6FA
+- Putih: #FFFFFF
+
+Gunakan warna logo sebagai aksen tambahan secara proporsional.
+
+Font:
+Inter atau font sans-serif modern yang mudah dibaca.
+
+Elemen tampilan:
+- Navbar responsif
+- Sticky header
+- Hero section
+- Tombol Call to Action
+- Kartu kategori produk
+- Kartu produk
+- Breadcrumb
+- Footer profesional
+- Tombol WhatsApp mengambang
+- Loading state
+- Empty state
+- Notifikasi keberhasilan dan kesalahan
+- Hover effect yang halus
+
+Pastikan semua halaman nyaman digunakan pada desktop, tablet, dan smartphone.
+
+Gunakan elemen HTML semantik, alt text gambar, label input, kontras yang memadai, dan navigasi keyboard.
+
+## 8. STRUKTUR MENU WEBSITE
+
+Buat empat menu utama untuk pengunjung:
+
+1. Beranda
+2. Profil Perusahaan
+3. Katalog Produk
+4. Kontak
+
+Buat halaman tambahan:
+- Detail Produk
+- Login Admin
+- Dashboard Admin
+- Manajemen Kategori
+- Manajemen Produk
+
+Halaman administrator tidak ditampilkan sebagai menu utama pengunjung.
+
+## 9. HALAMAN BERANDA
+
+Buat halaman Beranda dengan bagian:
+
+A. Navbar
+- Logo perusahaan
+- Beranda
+- Profil Perusahaan
+- Katalog Produk
+- Kontak
+- Tombol Hubungi Kami
+
+B. Hero Section
+Judul:
+"Solusi Kebutuhan Komputer dan Teknologi Informasi"
+
+Subjudul:
+"CV. Raksa Jaya Perdana menyediakan berbagai pilihan perangkat komputer dan perlengkapan teknologi informasi untuk mendukung kebutuhan Anda."
+
+Tombol:
+- Lihat Katalog
+- Hubungi Marketing
+
+C. Tentang Kami Singkat
+Menampilkan pengenalan CV. Raksa Jaya Perdana dan bidang usahanya.
+
+D. Kategori Produk
+Menampilkan enam kategori utama dalam bentuk kartu.
+
+E. Produk Unggulan
+Menampilkan produk yang ditandai sebagai unggulan oleh administrator.
+
+F. Ajakan Menghubungi Perusahaan
+Menampilkan tombol menuju WhatsApp Business.
+
+G. Footer
+Berisi logo, nama usaha, navigasi singkat, alamat, email, dan WhatsApp.
+
+## 10. HALAMAN PROFIL PERUSAHAAN
+
+Buat halaman Profil Perusahaan yang mencakup:
+
+- Judul dan banner halaman
+- Tentang CV. Raksa Jaya Perdana
+- Bidang usaha
+- Visi perusahaan
+- Misi perusahaan
+- Informasi kontak
+- Ajakan menghubungi perusahaan
+
+Gunakan informasi yang saya berikan.
+
+Jangan mengarang tahun berdiri, sejarah perusahaan, jumlah karyawan, jumlah pelanggan, sertifikasi, atau portofolio proyek.
+
+Jika data sejarah belum tersedia, siapkan bagian yang bisa ditambahkan melalui admin pada pengembangan berikutnya.
+
