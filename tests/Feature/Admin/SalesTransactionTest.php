@@ -101,8 +101,39 @@ class SalesTransactionTest extends TestCase
             'is_verified' => true,
         ])->assertSessionHasErrors('amount');
         $this->assertSame(600, (int) $transaction->payments()->sum('amount'));
+        $this->post(route('admin.sales.payments.store', $transaction), [
+            'idempotency_key' => (string) Str::uuid(),
+            'payment_date' => today()->toDateString(),
+            'amount' => 400,
+            'method' => 'cash',
+            'is_verified' => true,
+        ])->assertSessionHasNoErrors();
+        $transaction->refresh();
+        $this->assertSame('paid', $transaction->status);
+        $this->assertSame(0, $transaction->balanceDue());
         $this->get(route('admin.sales.index', ['q' => $reference]))
             ->assertInertia(fn ($page) => $page->where('transactions.total', 1));
+    }
+
+    public function test_repeated_payment_request_with_the_same_idempotency_key_is_not_counted_twice(): void
+    {
+        $this->actingAs(User::factory()->admin()->create());
+        $this->post(route('admin.sales.store'), $this->draftPayload())->assertSessionHasNoErrors();
+        $transaction = SalesTransaction::query()->latest('id')->firstOrFail();
+        $this->post(route('admin.sales.confirm', $transaction))->assertSessionHasNoErrors();
+
+        $payload = [
+            'idempotency_key' => (string) Str::uuid(),
+            'payment_date' => today()->toDateString(),
+            'amount' => 1000,
+            'method' => 'transfer',
+            'is_verified' => true,
+        ];
+        $this->post(route('admin.sales.payments.store', $transaction), $payload)->assertSessionHasNoErrors();
+        $this->post(route('admin.sales.payments.store', $transaction), $payload)->assertSessionHasNoErrors();
+
+        $this->assertSame(1, $transaction->payments()->count());
+        $this->assertSame(1000, (int) $transaction->payments()->sum('amount'));
     }
 
     public function test_return_is_recorded_as_a_credit_note_without_deleting_the_sale(): void
@@ -192,15 +223,69 @@ class SalesTransactionTest extends TestCase
         $this->post(route('admin.sales.store'), $payload)->assertSessionHasErrors('external_order_number');
     }
 
+    public function test_ekatalog_order_uses_separate_external_reference_and_is_filterable(): void
+    {
+        $this->actingAs(User::factory()->admin()->create());
+        $payload = $this->draftPayload([
+            'channel' => 'ekatalog',
+            'customer_name' => 'Instansi Fiktif',
+            'customer_type' => 'institution',
+            'external_order_number' => 'EXT-ORDER-FIKTIF-17',
+            'external_reference_url' => 'https://example.test/ekatalog/order/17',
+            'document_number' => 'DOC-INTERNAL-17',
+        ]);
+        $this->post(route('admin.sales.store'), $payload)->assertSessionHasNoErrors();
+
+        $transaction = SalesTransaction::query()->latest('id')->firstOrFail();
+        $this->assertSame('ekatalog', $transaction->channel);
+        $this->assertNotSame($transaction->transaction_number, $transaction->external_order_number);
+        $this->assertSame('EXT-ORDER-FIKTIF-17', $transaction->external_order_number);
+
+        $this->get(route('admin.sales.index', ['channel' => 'ekatalog', 'q' => 'EXT-ORDER-FIKTIF-17']))
+            ->assertOk()
+            ->assertInertia(fn ($page) => $page->where('transactions.total', 1));
+        $this->get(route('admin.sales.index', ['channel' => 'manual', 'q' => 'EXT-ORDER-FIKTIF-17']))
+            ->assertOk()
+            ->assertInertia(fn ($page) => $page->where('transactions.total', 0));
+    }
+
+    public function test_cancellation_requires_reason_and_keeps_audit_trail(): void
+    {
+        $admin = User::factory()->admin()->create();
+        $this->actingAs($admin);
+        $this->post(route('admin.sales.store'), $this->draftPayload())->assertSessionHasNoErrors();
+        $transaction = SalesTransaction::query()->latest('id')->firstOrFail();
+        $this->post(route('admin.sales.confirm', $transaction))->assertSessionHasNoErrors();
+
+        $this->post(route('admin.sales.cancel', $transaction), ['reason' => ''])->assertSessionHasErrors('reason');
+        $this->post(route('admin.sales.cancel', $transaction), ['reason' => 'Pesanan dibatalkan oleh pelanggan'])
+            ->assertSessionHasNoErrors();
+
+        $transaction->refresh();
+        $this->assertSame('cancelled', $transaction->status);
+        $this->assertSame('Pesanan dibatalkan oleh pelanggan', $transaction->void_reason);
+        $this->assertDatabaseHas('sales_audit_events', [
+            'sales_transaction_id' => $transaction->id,
+            'actor_id' => $admin->id,
+            'action' => 'cancelled',
+        ]);
+    }
+
     public function test_sales_roles_are_separated_by_policy_and_middleware(): void
     {
-        $this->actingAs(User::factory()->sales()->create())
+        $salesUser = User::factory()->sales()->create();
+        $this->actingAs($salesUser)
             ->get(route('admin.sales.index'))
             ->assertOk();
         $this->get(route('admin.sales.create'))->assertOk();
         $this->post(route('admin.sales.store'), $this->draftPayload())->assertSessionHasNoErrors();
         $transaction = SalesTransaction::query()->latest('id')->firstOrFail();
         $this->post(route('admin.sales.confirm', $transaction))->assertSessionHasNoErrors();
+        $this->assertSame($salesUser->id, $transaction->fresh()->entered_by);
+
+        $this->actingAs(User::factory()->sales()->create())
+            ->get(route('admin.sales.show', $transaction))
+            ->assertForbidden();
 
         $this->actingAs(User::factory()->finance()->create());
         $this->get(route('admin.sales.index'))->assertOk();
@@ -214,14 +299,29 @@ class SalesTransactionTest extends TestCase
         ])->assertSessionHasNoErrors();
 
         $this->actingAs(User::factory()->viewer()->create());
-        $this->get(route('admin.sales.index'))->assertOk();
+        $this->get(route('admin.sales.index'))->assertForbidden();
         $this->get(route('admin.sales.create'))->assertForbidden();
         $this->get(route('admin.dashboard'))->assertForbidden();
-        $this->get(route('admin.sales.export', ['format' => 'csv']))->assertOk();
+        $this->get(route('admin.sales.export', ['format' => 'csv']))->assertForbidden();
+        $this->get(route('admin.sales.report'))->assertForbidden();
+        $this->get(route('admin.sales.payments'))->assertForbidden();
 
         $this->actingAs(User::factory()->create())
             ->get(route('admin.sales.index'))
             ->assertForbidden();
+    }
+
+    public function test_transaction_data_and_private_documents_are_not_publicly_searchable_or_accessible(): void
+    {
+        $this->get('/katalog?q=Pelanggan+Uji')
+            ->assertOk()
+            ->assertInertia(fn ($page) => $page
+                ->component('Public/Catalog')
+                ->missing('transactions')
+                ->missing('customer_name'));
+
+        $this->get('/admin/sales/payments')->assertRedirect(route('admin.login'));
+        $this->get('/storage/private/sales/1/proof.pdf')->assertNotFound();
     }
 
     /**

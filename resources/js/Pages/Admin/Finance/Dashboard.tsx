@@ -33,6 +33,7 @@ type Report = {
 
 type Props = PageProps<{
     report: Report;
+    section: string;
     filters: { from: string; to: string; channel: string };
     permissions: { manage: boolean; tax: boolean; export: boolean };
 }>;
@@ -43,7 +44,7 @@ const money = (value: number) => new Intl.NumberFormat('id-ID', {
     maximumFractionDigits: 0,
 }).format(value || 0);
 
-export default function Dashboard({ auth, flash, report, filters, permissions }: Props) {
+export default function Dashboard({ auth, flash, report, filters, permissions, section }: Props) {
     const [data, setData] = useState(filters);
     const apply = (event: FormEvent) => {
         event.preventDefault();
@@ -70,7 +71,7 @@ export default function Dashboard({ auth, flash, report, filters, permissions }:
             <FlashMessage flash={flash} />
             <div className="mb-6 flex flex-wrap items-end justify-between gap-4">
                 <div>
-                    <h1 className="text-2xl font-bold text-slate-900">Keuangan dan Pajak</h1>
+                    <h1 className="text-2xl font-bold text-slate-900">{section === 'profit' ? 'Ringkasan Laba' : section === 'cash' ? 'Arus Kas' : section === 'period' ? 'Laporan per Periode' : 'Keuangan dan Pajak'}</h1>
                     <p className="mt-1 text-sm text-slate-500">Laporan operasional sederhana. Belum merupakan pembukuan akuntansi formal atau kepatuhan SAK/SPT.</p>
                 </div>
                 <div className="flex flex-wrap gap-2">

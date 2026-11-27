@@ -18,20 +18,24 @@ class FinanceReportService
      */
     public function dashboard(array $filters): array
     {
-        $from = $filters['from'] ? Carbon::parse($filters['from'])->startOfDay() : now()->startOfMonth();
-        $to = $filters['to'] ? Carbon::parse($filters['to'])->endOfDay() : now()->endOfDay();
+        $from = ! empty($filters['from']) ? Carbon::parse($filters['from'])->startOfDay() : now()->startOfMonth();
+        $to = ! empty($filters['to']) ? Carbon::parse($filters['to'])->endOfDay() : now()->endOfDay();
+        $channel = $filters['channel'] ?? null;
 
         $sales = SalesTransaction::query()
             ->whereBetween('order_date', [$from->toDateString(), $to->toDateString()])
             ->whereNotIn('status', ['draft', 'cancelled'])
-            ->when($filters['channel'] ?? null, fn ($query, $channel) => $query->where('channel', $channel))
+            ->when($channel, fn ($query, $channel) => $query->where('channel', $channel))
             ->get();
 
         $credits = SalesCreditNote::query()
             ->whereBetween('credit_date', [$from->toDateString(), $to->toDateString()])
+            ->whereHas('transaction', fn ($query) => $query
+                ->whereNotIn('status', ['draft', 'cancelled'])
+                ->when($channel, fn ($query, $channel) => $query->where('channel', $channel)))
             ->sum('amount');
         $grossSales = (int) $sales->sum('grand_total');
-        $netSales = max(0, $grossSales - (int) $credits);
+        $netSales = $grossSales - (int) $credits;
         $cogs = (int) $sales->where('cost_complete', true)->sum('cost_total');
         $incompleteCogs = (int) $sales->where('cost_complete', false)->count();
 
@@ -58,6 +62,7 @@ class FinanceReportService
         $verifiedIncomingPayments = (int) SalesPayment::query()
             ->whereBetween('payment_date', [$from->toDateString(), $to->toDateString()])
             ->where('is_verified', true)
+            ->when($channel, fn ($query, $channel) => $query->whereHas('transaction', fn ($transaction) => $transaction->where('channel', $channel)))
             ->sum('amount');
 
         $outgoingCash = (float) FinanceExpense::query()
@@ -74,6 +79,10 @@ class FinanceReportService
         $estimatedTax = (float) TaxTransaction::query()
             ->whereBetween('tax_date', [$from->toDateString(), $to->toDateString()])
             ->where('status', 'pending')
+            ->sum('amount');
+        $unreconciledTax = (float) TaxTransaction::query()
+            ->whereBetween('tax_date', [$from->toDateString(), $to->toDateString()])
+            ->whereIn('status', ['pending', 'verified'])
             ->sum('amount');
         $verifiedTax = (float) TaxTransaction::query()
             ->whereBetween('tax_date', [$from->toDateString(), $to->toDateString()])
@@ -96,9 +105,16 @@ class FinanceReportService
             ->whereBetween('tax_date', [$from->toDateString(), $to->toDateString()])
             ->where('status', 'pending')
             ->count();
+        $unmappedReturns = SalesCreditNote::query()
+            ->where('type', 'return')
+            ->whereBetween('credit_date', [$from->toDateString(), $to->toDateString()])
+            ->whereHas('transaction', fn ($query) => $query
+                ->whereNotIn('status', ['draft', 'cancelled'])
+                ->when($channel, fn ($query, $channel) => $query->where('channel', $channel)))
+            ->count();
 
         $config = TaxConfig::query()
-            ->where('effective_from', '<=', $to->toDateString())
+            ->where('effective_from', '<=', $from->toDateString())
             ->where(fn ($query) => $query->whereNull('effective_to')->orWhere('effective_to', '>=', $to->toDateString()))
             ->where('status', 'verified')
             ->latest('effective_from')
@@ -116,6 +132,9 @@ class FinanceReportService
         }
         if ($pendingTax > 0) {
             $reasons[] = "{$pendingTax} data pajak belum diverifikasi.";
+        }
+        if ($unmappedReturns > 0) {
+            $reasons[] = "{$unmappedReturns} retur belum dipetakan ke HPP barang yang dikembalikan.";
         }
         if (! $config) {
             $reasons[] = 'Konfigurasi pajak badan usaha yang berlaku belum diverifikasi.';
@@ -139,7 +158,7 @@ class FinanceReportService
             'estimated_tax' => (int) round($estimatedTax),
             'verified_tax' => (int) round($verifiedTax),
             'reconciled_tax' => (int) round($reconciledTax),
-            'pending_tax_unreconciled' => (int) round($estimatedTax),
+            'pending_tax_unreconciled' => (int) round($unreconciledTax),
             'gross_margin_percent' => $netSales > 0 ? round($grossProfit / $netSales * 100, 2) : null,
             'temporary' => count($reasons) > 0,
             'temporary_reasons' => $reasons,
@@ -149,8 +168,8 @@ class FinanceReportService
                 'status' => $config->status,
                 'effective_from' => $config->effective_from->toDateString(),
             ] : null,
-            'sales_by_channel' => $this->salesByChannel($from, $to),
-            'sales_by_period' => $this->salesByPeriod($from, $to),
+            'sales_by_channel' => $this->salesByChannel($from, $to, $channel),
+            'sales_by_period' => $this->salesByPeriod($from, $to, $channel),
             'receivable_aging' => $this->receivableAging(),
             'cash_summary' => [
                 'incoming_verified' => $verifiedIncomingPayments,
@@ -163,10 +182,10 @@ class FinanceReportService
     /**
      * @return array<int, array<string, mixed>>
      */
-    private function salesByChannel(Carbon $from, Carbon $to): array
+    private function salesByChannel(Carbon $from, Carbon $to, ?string $selectedChannel = null): array
     {
         $rows = [];
-        foreach (['manual', 'ekatalog'] as $channel) {
+        foreach (array_filter(['manual', 'ekatalog'], fn ($channel) => ! $selectedChannel || $selectedChannel === $channel) as $channel) {
             $sales = SalesTransaction::query()
                 ->whereBetween('order_date', [$from->toDateString(), $to->toDateString()])
                 ->where('channel', $channel)
@@ -174,8 +193,10 @@ class FinanceReportService
                 ->get();
             $gross = (int) $sales->sum('grand_total');
             $credits = (int) SalesCreditNote::query()
-                ->whereIn('sales_transaction_id', $sales->pluck('id'))
                 ->whereBetween('credit_date', [$from->toDateString(), $to->toDateString()])
+                ->whereHas('transaction', fn ($query) => $query
+                    ->where('channel', $channel)
+                    ->whereNotIn('status', ['draft', 'cancelled']))
                 ->sum('amount');
             $cogs = (int) $sales->where('cost_complete', true)->sum('cost_total');
             $rows[] = [
@@ -183,7 +204,7 @@ class FinanceReportService
                 'transactions' => $sales->count(),
                 'gross_sales' => $gross,
                 'credits' => $credits,
-                'net_sales' => max(0, $gross - $credits),
+                'net_sales' => $gross - $credits,
                 'cogs' => $cogs,
                 'gross_profit' => $gross - $credits - $cogs,
             ];
@@ -195,31 +216,56 @@ class FinanceReportService
     /**
      * @return array<int, array<string, mixed>>
      */
-    private function salesByPeriod(Carbon $from, Carbon $to): array
+    private function salesByPeriod(Carbon $from, Carbon $to, ?string $channel = null): array
     {
         $days = $from->diffInDays($to) + 1;
-        $groupFormat = $days > 370 ? 'Y-m' : ($days > 31 ? 'Y-m-d' : 'Y-m-d');
+        $groupFormat = $days > 370 ? 'Y-m' : 'Y-m-d';
         $rows = SalesTransaction::query()
             ->whereBetween('order_date', [$from->toDateString(), $to->toDateString()])
             ->whereNotIn('status', ['draft', 'cancelled'])
+            ->when($channel, fn ($query, $channel) => $query->where('channel', $channel))
             ->orderBy('order_date')
             ->get()
             ->groupBy(fn (SalesTransaction $transaction) => $transaction->order_date->format($groupFormat))
             ->map(function ($transactions, $period) {
                 $gross = (int) $transactions->sum('grand_total');
-                $credits = (int) SalesCreditNote::query()
-                    ->whereIn('sales_transaction_id', $transactions->pluck('id'))
-                    ->sum('amount');
                 $cogs = (int) $transactions->where('cost_complete', true)->sum('cost_total');
 
                 return [
                     'period' => $period,
-                    'net_sales' => $gross - $credits,
+                    'gross_sales' => $gross,
                     'cogs' => $cogs,
-                    'gross_profit' => $gross - $credits - $cogs,
                 ];
             })
-            ->values();
+            ->all();
+
+        $creditRows = SalesCreditNote::query()
+            ->whereBetween('credit_date', [$from->toDateString(), $to->toDateString()])
+            ->whereHas('transaction', fn ($query) => $query
+                ->whereNotIn('status', ['draft', 'cancelled'])
+                ->when($channel, fn ($query, $channel) => $query->where('channel', $channel)))
+            ->get(['credit_date', 'amount'])
+            ->groupBy(fn (SalesCreditNote $credit) => $credit->credit_date->format($groupFormat))
+            ->map(fn ($credits) => (int) $credits->sum('amount'));
+
+        foreach ($creditRows as $period => $amount) {
+            $rows[$period] = $rows[$period] ?? ['period' => $period, 'gross_sales' => 0, 'cogs' => 0];
+            $rows[$period]['credits'] = (int) $amount;
+        }
+
+        $rows = collect($rows)->map(function (array $row) {
+            $credits = $row['credits'] ?? 0;
+            $netSales = $row['gross_sales'] - $credits;
+
+            return [
+                'period' => $row['period'],
+                'gross_sales' => $row['gross_sales'],
+                'credits' => $credits,
+                'net_sales' => $netSales,
+                'cogs' => $row['cogs'],
+                'gross_profit' => $netSales - $row['cogs'],
+            ];
+        })->sortBy('period')->values();
 
         return $rows->all();
     }

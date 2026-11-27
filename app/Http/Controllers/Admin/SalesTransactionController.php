@@ -28,6 +28,7 @@ class SalesTransactionController extends Controller
             'customer' => ['nullable', 'string', 'max:150'],
             'status' => ['nullable', 'in:draft,confirmed,partially_paid,paid,cancelled,returned'],
             'channel' => ['nullable', 'in:manual,ekatalog'],
+            'credit_type' => ['nullable', 'in:return,correction'],
             'q' => ['nullable', 'string', 'max:150'],
         ]);
         $query = $this->filteredQuery($filters);
@@ -74,6 +75,7 @@ class SalesTransactionController extends Controller
                 'customer' => $filters['customer'] ?? '',
                 'status' => $filters['status'] ?? '',
                 'channel' => $filters['channel'] ?? '',
+                'credit_type' => $filters['credit_type'] ?? '',
                 'q' => $filters['q'] ?? '',
             ],
             'permissions' => [
@@ -91,6 +93,38 @@ class SalesTransactionController extends Controller
             'transaction' => null,
             'products' => $this->productOptions(),
             'today' => today()->toDateString(),
+        ]);
+    }
+
+    public function payments(Request $request): Response
+    {
+        abort_unless($request->user()?->can('manageFinance'), 403);
+        $transactions = SalesTransaction::query()
+            ->whereNotIn('status', ['draft', 'cancelled', 'returned'])
+            ->withSum(['payments as verified_payments_sum' => fn ($query) => $query->where('is_verified', true)], 'amount')
+            ->withSum('creditNotes as credits_sum', 'amount')
+            ->with(['payments' => fn ($query) => $query->latest('payment_date')])
+            ->latest('order_date')
+            ->paginate(20)
+            ->withQueryString();
+
+        return Inertia::render('Admin/Sales/Payments', [
+            'transactions' => $transactions->through(fn (SalesTransaction $transaction) => [
+                'id' => $transaction->id,
+                'transaction_number' => $transaction->transaction_number,
+                'customer_name' => $transaction->customer_name,
+                'grand_total' => $transaction->grand_total,
+                'received' => (int) ($transaction->verified_payments_sum ?? 0),
+                'credits' => (int) ($transaction->credits_sum ?? 0),
+                'balance' => max(0, $transaction->grand_total - (int) ($transaction->verified_payments_sum ?? 0) - (int) ($transaction->credits_sum ?? 0)),
+                'payments' => $transaction->payments->map(fn ($payment) => [
+                    'date' => $payment->payment_date->format('Y-m-d'),
+                    'amount' => $payment->amount,
+                    'method' => $payment->method,
+                    'reference' => $payment->reference_number,
+                    'verified' => $payment->is_verified,
+                ])->values(),
+            ]),
         ]);
     }
 
@@ -432,7 +466,8 @@ class SalesTransactionController extends Controller
      */
     private function filteredQuery(array $filters): Builder
     {
-        $query = SalesTransaction::query();
+        $query = SalesTransaction::query()
+            ->when(auth()->user()?->isSales(), fn (Builder $builder) => $builder->where('entered_by', auth()->id()));
 
         return $query
             ->when($filters['from'] ?? null, fn (Builder $builder, $from) => $builder->whereDate('order_date', '>=', $from))
@@ -440,6 +475,7 @@ class SalesTransactionController extends Controller
             ->when($filters['customer'] ?? null, fn (Builder $builder, $customer) => $builder->where('customer_name', 'like', '%'.trim($customer).'%'))
             ->when($filters['status'] ?? null, fn (Builder $builder, $status) => $builder->where('status', $status))
             ->when($filters['channel'] ?? null, fn (Builder $builder, $channel) => $builder->where('channel', $channel))
+            ->when($filters['credit_type'] ?? null, fn (Builder $builder, $type) => $builder->whereHas('creditNotes', fn (Builder $credits) => $credits->where('type', $type)))
             ->when($filters['q'] ?? null, function (Builder $builder, $search) {
                 $search = trim($search);
                 $builder->where(function (Builder $searchQuery) use ($search) {

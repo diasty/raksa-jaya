@@ -37,6 +37,7 @@ class FinanceController extends Controller
 
         return Inertia::render('Admin/Finance/Dashboard', [
             'report' => $report,
+            'section' => $request->route('section', 'summary'),
             'filters' => [
                 'from' => $filters['from'] ?? '',
                 'to' => $filters['to'] ?? '',
@@ -52,7 +53,7 @@ class FinanceController extends Controller
 
     public function expenses(Request $request): Response
     {
-        abort_unless($request->user()?->can('viewFinance'), 403);
+        abort_unless($request->user()?->can('viewExpenses'), 403);
         $filters = $request->validate([
             'from' => ['nullable', 'date'],
             'to' => ['nullable', 'date', 'after_or_equal:from'],
@@ -82,6 +83,34 @@ class FinanceController extends Controller
             'permissions' => [
                 'manage' => $request->user()->can('manageFinance'),
             ],
+        ]);
+    }
+
+    public function cogs(Request $request): Response
+    {
+        abort_unless($request->user()?->can('viewExpenses'), 403);
+        $transactions = \App\Models\SalesTransaction::query()
+            ->with('items:id,sales_transaction_id,sku,product_name,quantity,unit,cost_unit_price')
+            ->whereNotIn('status', ['draft', 'cancelled'])
+            ->latest('order_date')
+            ->paginate(20)
+            ->withQueryString();
+
+        return Inertia::render('Admin/Finance/Cogs', [
+            'transactions' => $transactions->through(fn ($transaction) => [
+                'id' => $transaction->id,
+                'transaction_number' => $transaction->transaction_number,
+                'order_date' => $transaction->order_date?->format('Y-m-d'),
+                'cost_complete' => $transaction->cost_complete,
+                'cost_total' => $transaction->cost_total,
+                'items' => $transaction->items->map(fn ($item) => [
+                    'sku' => $item->sku,
+                    'name' => $item->product_name,
+                    'quantity' => $item->quantity,
+                    'unit' => $item->unit,
+                    'cost_unit_price' => $item->cost_unit_price,
+                ])->values(),
+            ]),
         ]);
     }
 
@@ -158,13 +187,18 @@ class FinanceController extends Controller
         return back()->with('success', 'Pengeluaran/pembelian telah diverifikasi dan masuk laporan sesuai jenisnya.');
     }
 
-    public function tax(Request $request): Response
+    public function tax(Request $request, ?string $section = null): Response
     {
-        abort_unless($request->user()?->can('viewFinance'), 403);
+        abort_unless($request->user()?->can('viewTaxDetails'), 403);
+        $section = $section ?? 'settings';
         $config = TaxConfig::query()->latest('effective_from')->first();
         $rules = TaxRule::query()->latest('effective_from')->get();
         $transactions = TaxTransaction::query()
             ->with(['salesTransaction:id,transaction_number', 'expense:id,document_number,vendor_name'])
+            ->when($section === 'vat', fn ($query) => $query->whereIn('tax_type', ['vat_output', 'vat_input']))
+            ->when($section === 'pph', fn ($query) => $query->whereIn('tax_type', ['withholding_income_tax', 'self_assessment_income_tax']))
+            ->when($section === 'withholding', fn ($query) => $query->whereIn('tax_role', ['withheld_by_other_party', 'withheld_by_company']))
+            ->when($section === 'reconciliation', fn ($query) => $query->whereIn('status', ['pending', 'verified', 'reconciled']))
             ->latest('tax_date')
             ->latest('id')
             ->paginate(20)
@@ -174,6 +208,7 @@ class FinanceController extends Controller
             'config' => $config,
             'rules' => $rules,
             'transactions' => $transactions,
+            'section' => $section,
             'permissions' => [
                 'manage' => $request->user()->can('manageFinance'),
                 'configure' => $request->user()->can('configureTax'),

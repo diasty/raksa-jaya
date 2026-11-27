@@ -30,7 +30,11 @@ class AuthServiceProvider extends ServiceProvider
         Gate::define('viewFinance', fn (User $user): bool => (new FinancePolicy)->view($user));
         Gate::define('manageFinance', fn (User $user): bool => (new FinancePolicy)->manage($user));
         Gate::define('configureTax', fn (User $user): bool => (new FinancePolicy)->configureTax($user));
+        Gate::define('viewTaxDetails', fn (User $user): bool => (new FinancePolicy)->viewTaxDetails($user));
+        Gate::define('viewExpenses', fn (User $user): bool => (new FinancePolicy)->viewExpenses($user));
         Gate::define('verifyTax', fn (User $user): bool => (new FinancePolicy)->verifyTax($user));
         Gate::define('exportFinance', fn (User $user): bool => (new FinancePolicy)->export($user));
+        Gate::define('viewReport', fn (User $user): bool => (new SalesTransactionPolicy)->viewReport($user));
+        Gate::define('exportReport', fn (User $user): bool => (new SalesTransactionPolicy)->exportReport($user));
     }
 }

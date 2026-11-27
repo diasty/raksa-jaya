@@ -9,12 +9,14 @@ class SalesTransactionPolicy
 {
     public function viewAny(User $user): bool
     {
-        return $user->hasAdminPanelRole();
+        return $user->isAdmin() || $user->isSales() || $user->isFinance();
     }
 
     public function view(User $user, SalesTransaction $transaction): bool
     {
-        return $user->hasAdminPanelRole();
+        return $user->isAdmin()
+            || $user->isFinance()
+            || ($user->isSales() && $transaction->entered_by === $user->id);
     }
 
     public function create(User $user): bool
@@ -24,23 +26,25 @@ class SalesTransactionPolicy
 
     public function update(User $user, SalesTransaction $transaction): bool
     {
-        return ($user->isAdmin() || $user->isSales()) && $transaction->status === 'draft';
+        return ($user->isAdmin() || ($user->isSales() && $transaction->entered_by === $user->id))
+            && $transaction->status === 'draft';
     }
 
     public function confirm(User $user, SalesTransaction $transaction): bool
     {
-        return ($user->isAdmin() || $user->isSales()) && $transaction->status === 'draft';
+        return ($user->isAdmin() || ($user->isSales() && $transaction->entered_by === $user->id))
+            && $transaction->status === 'draft';
     }
 
     public function cancel(User $user, SalesTransaction $transaction): bool
     {
-        return ($user->isAdmin() || $user->isSales())
+        return ($user->isAdmin() || ($user->isSales() && $transaction->entered_by === $user->id))
             && in_array($transaction->status, ['draft', 'confirmed'], true);
     }
 
     public function manageFulfillment(User $user, SalesTransaction $transaction): bool
     {
-        return ($user->isAdmin() || $user->isSales())
+        return ($user->isAdmin() || ($user->isSales() && $transaction->entered_by === $user->id))
             && in_array($transaction->status, ['confirmed', 'partially_paid', 'paid'], true);
     }
 
@@ -64,21 +68,21 @@ class SalesTransactionPolicy
 
     public function uploadAttachment(User $user, SalesTransaction $transaction): bool
     {
-        return $user->isAdmin() || $user->isSales() || $user->isFinance();
+        return $user->isAdmin() || $user->isFinance() || ($user->isSales() && $transaction->entered_by === $user->id);
     }
 
     public function downloadAttachment(User $user, SalesTransaction $transaction): bool
     {
-        return $user->isAdmin() || $user->isSales() || $user->isFinance();
+        return $user->isAdmin() || $user->isFinance() || ($user->isSales() && $transaction->entered_by === $user->id);
     }
 
     public function viewReport(User $user): bool
     {
-        return $user->hasAdminPanelRole();
+        return $user->isAdmin() || $user->isFinance();
     }
 
     public function exportReport(User $user): bool
     {
-        return $user->isAdmin() || $user->isFinance() || $user->isViewer();
+        return $user->isAdmin() || $user->isFinance();
     }
 }

@@ -84,6 +84,9 @@ export default function Form({ auth, product, categories }: ProductFormProps) {
     };
 
     const getFieldError = (field: string) => Object.entries(errors).find(([name]) => name === field)?.[1];
+    const galleryError = Object.entries(errors).find(
+        ([name]) => name === 'gallery_images' || name.startsWith('gallery_images.'),
+    )?.[1];
 
     return (
         <AdminLayout user={auth.user} title={product ? 'Ubah produk' : 'Tambah produk'}>
@@ -219,7 +222,7 @@ export default function Form({ auth, product, categories }: ProductFormProps) {
                         ) : null}
                         <input id="gallery_images" type="file" accept="image/*" multiple onChange={setGalleryImages} className="mt-2 block w-full text-sm text-slate-600 file:mr-4 file:rounded-lg file:border-0 file:bg-blue-50 file:px-4 file:py-2 file:font-medium file:text-blue-700" />
                         {data.gallery_images.length > 0 && <p className="mt-1 text-xs text-slate-500">{data.gallery_images.length} gambar baru dipilih.</p>}
-                        <InputError message={errors.gallery_images || getFieldError('gallery_images.0')} className="mt-1" />
+                        <InputError message={galleryError} className="mt-1" />
                     </div>
                     <div className="flex flex-wrap gap-x-6 gap-y-3">
                         <label className="flex items-center gap-3 text-sm text-slate-700">

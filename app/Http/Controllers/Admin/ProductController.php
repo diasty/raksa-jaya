@@ -7,9 +7,15 @@ use App\Models\Category;
 use App\Models\Product;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Validation\ValidationException;
 use Inertia\Inertia;
 use Inertia\Response;
+use League\Flysystem\FilesystemException;
+use Symfony\Component\HttpFoundation\File\UploadedFile as SymfonyUploadedFile;
+use Throwable;
 
 class ProductController extends Controller
 {
@@ -68,12 +74,44 @@ class ProductController extends Controller
     public function store(Request $request): RedirectResponse
     {
         $data = $this->validatedData($request);
-        $data['main_image_path'] = $request->file('image')?->store('products', 'public');
-        $galleryImages = $request->file('gallery_images', []);
+        $image = $this->optionalImage($request, 'image');
+        $galleryImages = $this->galleryImages($request);
         unset($data['gallery_images'], $data['remove_gallery_images'], $data['specifications_present']);
 
-        $product = Product::create($data);
-        $this->storeGalleryImages($product, $galleryImages);
+        $storedPaths = [];
+
+        try {
+            if ($image) {
+                $data['main_image_path'] = $this->storeImage($image, 'products', 'image');
+                $storedPaths[] = $data['main_image_path'];
+            }
+
+            $galleryPaths = [];
+            foreach ($galleryImages as $index => $galleryImage) {
+                $path = $this->storeImage(
+                    $galleryImage,
+                    'products/gallery',
+                    "gallery_images.{$index}",
+                );
+                $galleryPaths[] = $path;
+                $storedPaths[] = $path;
+            }
+
+            DB::transaction(function () use ($data, $galleryPaths): void {
+                $product = new Product($data);
+                if (! $product->save()) {
+                    throw new \RuntimeException('Produk gagal disimpan.');
+                }
+
+                $this->storeGalleryImages($product, $galleryPaths);
+            });
+        } catch (Throwable $exception) {
+            if ($storedPaths !== []) {
+                Storage::disk('public')->delete($storedPaths);
+            }
+
+            throw $exception;
+        }
 
         return redirect()->route('admin.products.index')->with('success', 'Produk berhasil ditambahkan.');
     }
@@ -109,30 +147,72 @@ class ProductController extends Controller
     {
         $data = $this->validatedData($request);
         $oldImage = $product->main_image_path;
-        $galleryImages = $request->file('gallery_images', []);
+        $image = $this->optionalImage($request, 'image');
+        $galleryImages = $this->galleryImages($request);
         $removeGalleryImageIds = $data['remove_gallery_images'] ?? [];
+        $imagesToRemove = $product->images()->whereIn('id', $removeGalleryImageIds)->get();
 
         unset($data['gallery_images'], $data['remove_gallery_images'], $data['specifications_present']);
 
-        if ($request->hasFile('image')) {
-            $data['main_image_path'] = $request->file('image')->store('products', 'public');
+        $storedPaths = [];
+        $newImagePath = null;
+        $galleryPaths = [];
+
+        try {
+            if ($image) {
+                $newImagePath = $this->storeImage($image, 'products', 'image');
+                $storedPaths[] = $newImagePath;
+            }
+
+            foreach ($galleryImages as $index => $galleryImage) {
+                $path = $this->storeImage(
+                    $galleryImage,
+                    'products/gallery',
+                    "gallery_images.{$index}",
+                );
+                $galleryPaths[] = $path;
+                $storedPaths[] = $path;
+            }
+
+            DB::transaction(function () use (
+                $data,
+                $galleryPaths,
+                $imagesToRemove,
+                $newImagePath,
+                $product,
+            ): void {
+                if ($newImagePath !== null) {
+                    $data['main_image_path'] = $newImagePath;
+                }
+
+                $product->fill($data);
+                if (! $product->save()) {
+                    throw new \RuntimeException('Produk gagal diperbarui.');
+                }
+
+                foreach ($imagesToRemove as $imageToRemove) {
+                    if (! $imageToRemove->delete()) {
+                        throw new \RuntimeException('Gambar galeri gagal dihapus.');
+                    }
+                }
+
+                $this->storeGalleryImages($product, $galleryPaths);
+            });
+        } catch (Throwable $exception) {
+            if ($storedPaths !== []) {
+                Storage::disk('public')->delete($storedPaths);
+            }
+
+            throw $exception;
         }
 
-        $product->update($data);
-
-        if (isset($data['main_image_path']) && $oldImage) {
+        if ($newImagePath !== null && $oldImage) {
             Storage::disk('public')->delete($oldImage);
         }
 
-        if ($removeGalleryImageIds) {
-            $imagesToRemove = $product->images()->whereIn('id', $removeGalleryImageIds)->get();
-            foreach ($imagesToRemove as $image) {
-                Storage::disk('public')->delete($image->image_path);
-                $image->delete();
-            }
+        if ($imagesToRemove->isNotEmpty()) {
+            Storage::disk('public')->delete($imagesToRemove->pluck('image_path')->all());
         }
-
-        $this->storeGalleryImages($product, $galleryImages);
 
         return redirect()->route('admin.products.index')->with('success', 'Produk berhasil diperbarui.');
     }
@@ -166,6 +246,8 @@ class ProductController extends Controller
      */
     private function validatedData(Request $request): array
     {
+        $this->removeEmptyUploadParts($request);
+
         $data = $request->validate([
             'category_id' => ['required', 'integer', 'exists:categories,id'],
             'name' => ['required', 'string', 'max:255'],
@@ -193,18 +275,122 @@ class ProductController extends Controller
         return $data;
     }
 
+    private function removeEmptyUploadParts(Request $request): void
+    {
+        $image = $request->files->get('image');
+        if ($image instanceof SymfonyUploadedFile && $this->isEmptyUpload($image)) {
+            $request->files->remove('image');
+        }
+
+        $galleryImages = $request->files->get('gallery_images');
+        if (! is_array($galleryImages)) {
+            return;
+        }
+
+        $galleryImages = array_filter(
+            $galleryImages,
+            fn ($file) => ! ($file instanceof SymfonyUploadedFile && $this->isEmptyUpload($file)),
+        );
+
+        if ($galleryImages) {
+            $request->files->set('gallery_images', $galleryImages);
+        } else {
+            $request->files->remove('gallery_images');
+        }
+    }
+
     /**
-     * @param  array<int, \Illuminate\Http\UploadedFile>  $images
+     * @param  array<int, string>  $imagePaths
      */
-    private function storeGalleryImages(Product $product, array $images): void
+    private function storeGalleryImages(Product $product, array $imagePaths): void
     {
         $sortOrder = (int) $product->images()->max('sort_order') + 1;
 
-        foreach ($images as $image) {
-            $product->images()->create([
-                'image_path' => $image->store('products/gallery', 'public'),
+        foreach ($imagePaths as $imagePath) {
+            $galleryImage = $product->images()->create([
+                'image_path' => $imagePath,
                 'sort_order' => $sortOrder++,
             ]);
+
+            if (! $galleryImage->exists) {
+                throw new \RuntimeException('Gambar galeri gagal disimpan.');
+            }
         }
+    }
+
+    private function optionalImage(Request $request, string $key): ?UploadedFile
+    {
+        $file = $request->file($key);
+        if (! $file instanceof UploadedFile || $this->isEmptyUpload($file)) {
+            return null;
+        }
+
+        $this->assertUsableUpload($file, $key);
+
+        return $file;
+    }
+
+    /**
+     * @return array<int, UploadedFile>
+     */
+    private function galleryImages(Request $request): array
+    {
+        $files = $request->file('gallery_images', []);
+        if ($files instanceof UploadedFile) {
+            $files = [$files];
+        }
+
+        $validFiles = [];
+        foreach (is_array($files) ? $files : [] as $index => $file) {
+            if (! $file instanceof UploadedFile || $this->isEmptyUpload($file)) {
+                continue;
+            }
+
+            $this->assertUsableUpload($file, "gallery_images.{$index}");
+
+            $validFiles[] = $file;
+        }
+
+        return $validFiles;
+    }
+
+    private function storeImage(UploadedFile $file, string $directory, string $errorKey): string
+    {
+        $this->assertUsableUpload($file, $errorKey);
+        $sourcePath = $file->getRealPath();
+        if (! is_string($sourcePath) || $sourcePath === '') {
+            $sourcePath = $file->getPathname();
+        }
+
+        try {
+            $path = Storage::disk('public')->putFileAs($directory, $sourcePath, $file->hashName());
+        } catch (FilesystemException|\ErrorException|\InvalidArgumentException|\TypeError|\ValueError) {
+            throw ValidationException::withMessages([
+                $errorKey => 'Gambar gagal disimpan. Silakan coba unggah kembali.',
+            ]);
+        }
+
+        if (! is_string($path) || $path === '') {
+            throw ValidationException::withMessages([
+                $errorKey => 'Gambar gagal disimpan. Silakan coba unggah kembali.',
+            ]);
+        }
+
+        return $path;
+    }
+
+    private function assertUsableUpload(UploadedFile $file, string $errorKey): void
+    {
+        if (! $file->isValid() || $file->getPathname() === '') {
+            throw ValidationException::withMessages([
+                $errorKey => 'Gambar gagal diunggah. Silakan pilih ulang file atau kosongkan kolom gambar.',
+            ]);
+        }
+    }
+
+    private function isEmptyUpload(SymfonyUploadedFile $file): bool
+    {
+        return $file->getError() === UPLOAD_ERR_NO_FILE
+            || ($file->getPathname() === '' && $file->getClientOriginalName() === '');
     }
 }

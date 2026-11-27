@@ -26,7 +26,7 @@ type IndexProps = PageProps<{
         total: number;
     };
     stats: { orders: number; value: number; received: number; receivable: number; incomplete: number };
-    filters: { from: string; to: string; customer: string; status: string; channel: string; q: string };
+    filters: { from: string; to: string; customer: string; status: string; channel: string; credit_type: string; q: string };
     permissions: { create: boolean; export: boolean };
 }>;
 
@@ -113,13 +113,19 @@ export default function Index({ auth, flash, transactions, stats, filters, permi
                         {Object.entries(statusLabel).map(([value, label]) => <option key={value} value={value}>{label}</option>)}
                     </select>
                 </div>
+                <div>
+                    <label className="mb-1 block text-sm font-medium">Jenis retur/koreksi</label>
+                    <select value={data.credit_type} onChange={(event) => setData({ ...data, credit_type: event.target.value })} className="block w-full rounded-lg border-slate-300 text-sm">
+                        <option value="">Semua</option><option value="return">Retur</option><option value="correction">Koreksi</option>
+                    </select>
+                </div>
                 <div className="sm:col-span-2">
                     <label className="mb-1 block text-sm font-medium">Cari nomor transaksi / referensi</label>
                     <input value={data.q} onChange={(event) => setData({ ...data, q: event.target.value })} maxLength={150} placeholder="Nomor internal, dokumen, pesanan E-Katalog, pelanggan" className="block w-full rounded-lg border-slate-300 text-sm" />
                 </div>
                 <div className="flex items-end gap-2">
                     <button className="rounded-lg bg-blue-700 px-4 py-2.5 text-sm font-semibold text-white">Terapkan</button>
-                    <button type="button" onClick={() => { setData({ from: '', to: '', customer: '', status: '', channel: '', q: '' }); router.get(route('admin.sales.index')); }} className="rounded-lg border border-slate-300 px-4 py-2.5 text-sm">Reset</button>
+                    <button type="button" onClick={() => { setData({ from: '', to: '', customer: '', status: '', channel: '', credit_type: '', q: '' }); router.get(route('admin.sales.index')); }} className="rounded-lg border border-slate-300 px-4 py-2.5 text-sm">Reset</button>
                 </div>
             </form>
 

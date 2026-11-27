@@ -19,10 +19,11 @@ type Props = PageProps<{
     } | null;
     rules: Array<{ id: number; tax_type: string; name: string; dpp_method: string; nominal_rate: string | null; channel: string; effective_from: string; is_active: boolean }>;
     transactions: { data: Array<{ id: number; tax_date: string; tax_type: string; tax_role: string; channel: string; dpp: string; rate: string; amount: string; document_number: string | null; proof_number: string | null; status: string }>; links: { url: string | null; label: string; active: boolean }[] };
+    section: string;
     permissions: { manage: boolean; configure: boolean; verify: boolean };
 }>;
 
-export default function Tax({ auth, flash, config, rules, transactions, permissions }: Props) {
+export default function Tax({ auth, flash, config, rules, transactions, permissions, section }: Props) {
     const configForm = useForm({
         is_pkp: false,
         pph_regime: 'not_verified',
@@ -89,7 +90,7 @@ export default function Tax({ auth, flash, config, rules, transactions, permissi
     return (
         <AdminLayout user={auth.user} title="Konfigurasi Pajak">
             <FlashMessage flash={flash} />
-            <div className="mb-6"><h1 className="text-2xl font-bold">Keuangan dan perpajakan</h1><p className="mt-1 text-sm text-slate-500">Konfigurasi hanya boleh diisi setelah konsultasi akuntan/konsultan pajak. Belum otomatis menjadi ketentuan SPT atau pelaporan DJP.</p></div>
+            <div className="mb-6"><h1 className="text-2xl font-bold">{section === 'vat' ? 'Rekap PPN' : section === 'pph' ? 'Rekap PPh' : section === 'withholding' ? 'Bukti Potong/Pungut' : section === 'reconciliation' ? 'Rekonsiliasi Pajak' : 'Pengaturan Pajak'}</h1><p className="mt-1 text-sm text-slate-500">Konfigurasi hanya boleh diisi setelah konsultasi akuntan/konsultan pajak. Belum otomatis menjadi ketentuan SPT atau pelaporan DJP.</p></div>
             <div className="mb-6 rounded-lg border border-amber-300 bg-amber-50 p-4 text-sm text-amber-950">
                 Sistem tidak menganggap CV otomatis sebagai PPh Final UMKM 0,5%, tidak menghitung PPN otomatis, dan tidak melakukan filing/pembayaran ke DJP.
             </div>
