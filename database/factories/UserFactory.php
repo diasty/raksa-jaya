@@ -48,18 +48,4 @@ class UserFactory extends Factory
         return $this->afterCreating(fn (User $user) => $user->forceFill(['role' => 'admin'])->save());
     }
 
-    public function sales(): static
-    {
-        return $this->afterCreating(fn (User $user) => $user->forceFill(['role' => 'sales'])->save());
-    }
-
-    public function finance(): static
-    {
-        return $this->afterCreating(fn (User $user) => $user->forceFill(['role' => 'finance'])->save());
-    }
-
-    public function viewer(): static
-    {
-        return $this->afterCreating(fn (User $user) => $user->forceFill(['role' => 'viewer'])->save());
-    }
 }

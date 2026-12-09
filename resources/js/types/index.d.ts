@@ -3,7 +3,7 @@ export interface User {
     name: string;
     email: string;
     email_verified_at: string;
-    role: 'admin' | 'sales' | 'finance' | 'viewer';
+    role: 'admin' | 'owner' | 'sales' | 'finance' | 'viewer';
 }
 
 export type PageProps<T extends Record<string, unknown> = Record<string, unknown>> = T & {

@@ -2,12 +2,13 @@
 
 use App\Http\Controllers\Admin\CategoryController;
 use App\Http\Controllers\Admin\DashboardController;
-use App\Http\Controllers\Admin\FinanceController;
+use App\Http\Controllers\Admin\LaporanOperasionalController;
 use App\Http\Controllers\Admin\ProductController;
-use App\Http\Controllers\Admin\SalesDocumentController;
-use App\Http\Controllers\Admin\SalesExportController;
-use App\Http\Controllers\Admin\SalesPrintController;
-use App\Http\Controllers\Admin\SalesTransactionController;
+use App\Http\Controllers\Admin\PembelianController;
+use App\Http\Controllers\Admin\PemasokController;
+use App\Http\Controllers\Admin\PenjualanController;
+use App\Http\Controllers\Admin\PengaturanPajakController;
+use App\Http\Controllers\Admin\PersediaanController;
 use App\Http\Controllers\Auth\AuthenticatedSessionController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\Public\CatalogController;
@@ -52,39 +53,29 @@ Route::middleware('guest')->group(function () {
 
 Route::prefix('admin')->name('admin.')->middleware(['auth', 'panel'])->group(function () {
     Route::get('/', DashboardController::class)->name('dashboard')->middleware('admin');
-    Route::get('/sales/export', [SalesExportController::class, 'export'])->name('sales.export');
-    Route::get('/sales/report/print', [SalesPrintController::class, 'report'])->name('sales.report');
-    Route::get('/sales/payments', [SalesTransactionController::class, 'payments'])->name('sales.payments')->middleware('can:manageFinance');
-    Route::get('/finance', [FinanceController::class, 'dashboard'])->name('finance.dashboard')->middleware('can:viewFinance');
-    Route::get('/finance/expenses', [FinanceController::class, 'expenses'])->name('finance.expenses')->middleware('can:viewExpenses');
-    Route::post('/finance/expenses', [FinanceController::class, 'storeExpense'])->name('finance.expenses.store')->middleware('can:manageFinance');
-    Route::post('/finance/expenses/{expense}/verify', [FinanceController::class, 'verifyExpense'])->name('finance.expenses.verify')->middleware('can:manageFinance');
-    Route::get('/finance/tax', [FinanceController::class, 'tax'])->name('finance.tax')->middleware('can:viewTaxDetails');
-    Route::get('/finance/tax/{section}', [FinanceController::class, 'tax'])->whereIn('section', ['settings', 'vat', 'pph', 'withholding', 'reconciliation'])->name('finance.tax.section')->middleware('can:viewTaxDetails');
-    Route::get('/finance/cogs', [FinanceController::class, 'cogs'])->name('finance.cogs')->middleware('can:viewExpenses');
-    Route::get('/finance/profit', [FinanceController::class, 'dashboard'])->defaults('section', 'profit')->name('finance.profit')->middleware('can:viewFinance');
-    Route::get('/finance/cash', [FinanceController::class, 'dashboard'])->defaults('section', 'cash')->name('finance.cash')->middleware('can:viewFinance');
-    Route::get('/finance/period', [FinanceController::class, 'dashboard'])->defaults('section', 'period')->name('finance.period')->middleware('can:viewFinance');
-    Route::post('/finance/tax/config', [FinanceController::class, 'storeTaxConfig'])->name('finance.tax.config')->middleware('can:configureTax');
-    Route::post('/finance/tax/config/{config}/verify', [FinanceController::class, 'verifyTaxConfig'])->name('finance.tax.config.verify')->middleware('can:verifyTax');
-    Route::post('/finance/tax/rules', [FinanceController::class, 'storeTaxRule'])->name('finance.tax.rule')->middleware('can:configureTax');
-    Route::post('/finance/tax/transactions', [FinanceController::class, 'storeTaxTransaction'])->name('finance.tax.transaction')->middleware('can:manageFinance');
-    Route::post('/finance/tax/transactions/{tax}/verify', [FinanceController::class, 'verifyTaxTransaction'])->name('finance.tax.transaction.verify')->middleware('can:verifyTax');
-    Route::get('/finance/export', [FinanceController::class, 'export'])->name('finance.export')->middleware('can:exportFinance');
-    Route::get('/finance/report/print', [FinanceController::class, 'print'])->name('finance.report')->middleware('can:viewFinance');
-    Route::get('/sales/{salesTransaction}/receipt', [SalesPrintController::class, 'receipt'])->name('sales.receipt')->middleware('can:viewReport');
-    Route::get('/sales/{salesTransaction}/print', [SalesPrintController::class, 'invoice'])->name('sales.print')->middleware('can:viewReport');
-    Route::post('/sales/{salesTransaction}/attachments', [SalesDocumentController::class, 'store'])->name('sales.attachments.store');
-    Route::get('/sales/{salesTransaction}/attachments/{attachment}', [SalesDocumentController::class, 'download'])->name('sales.attachments.download');
-    Route::post('/sales/{salesTransaction}/payments/{payment}/verify', [SalesTransactionController::class, 'verifyPayment'])->name('sales.payments.verify');
-    Route::post('/sales/{salesTransaction}/payments', [SalesTransactionController::class, 'payment'])->name('sales.payments.store');
-    Route::post('/sales/{salesTransaction}/credits', [SalesTransactionController::class, 'credit'])->name('sales.credits.store');
-    Route::post('/sales/{salesTransaction}/confirm', [SalesTransactionController::class, 'confirm'])->name('sales.confirm');
-    Route::post('/sales/{salesTransaction}/cancel', [SalesTransactionController::class, 'cancel'])->name('sales.cancel');
-    Route::patch('/sales/{salesTransaction}/fulfillment', [SalesTransactionController::class, 'fulfillment'])->name('sales.fulfillment');
-    Route::resource('sales', SalesTransactionController::class)
-        ->parameters(['sales' => 'salesTransaction'])
-        ->except(['destroy']);
+
+    // Modul operasional baru: hanya Admin dan Owner.
+    Route::middleware('panel:admin,owner')->group(function () {
+    Route::get('/pembelian', [PembelianController::class, 'index'])->name('pembelian.index');
+    Route::get('/pembelian/create', [PembelianController::class, 'create'])->name('pembelian.create');
+    Route::post('/pembelian', [PembelianController::class, 'store'])->name('pembelian.store');
+    Route::get('/pembelian/{pembelian}', [PembelianController::class, 'show'])->name('pembelian.show');
+    Route::get('/pembelian/{pembelian}/edit', [PembelianController::class, 'edit'])->name('pembelian.edit');
+    Route::put('/pembelian/{pembelian}', [PembelianController::class, 'update'])->name('pembelian.update');
+    Route::delete('/pembelian/{pembelian}', [PembelianController::class, 'destroy'])->name('pembelian.destroy');
+    Route::get('/penjualan', [PenjualanController::class, 'index'])->name('penjualan.index');
+    Route::get('/penjualan/create', [PenjualanController::class, 'create'])->name('penjualan.create');
+    Route::post('/penjualan', [PenjualanController::class, 'store'])->name('penjualan.store');
+    Route::get('/penjualan/{penjualan}', [PenjualanController::class, 'show'])->name('penjualan.show');
+    Route::get('/pengaturan-pajak', [PengaturanPajakController::class, 'index'])->name('pengaturan-pajak.index')->middleware('can:manageTaxSettings');
+    Route::put('/pengaturan-pajak', [PengaturanPajakController::class, 'update'])->name('pengaturan-pajak.update')->middleware('can:manageTaxSettings');
+    Route::get('/laporan/laba-rugi', [LaporanOperasionalController::class, 'labaRugi'])->name('laporan.laba-rugi');
+    Route::get('/laporan/arus-kas', [LaporanOperasionalController::class, 'arusKas'])->name('laporan.arus-kas');
+    Route::get('/persediaan', [PersediaanController::class, 'index'])->name('persediaan.index');
+    Route::get('/persediaan/detail', [PersediaanController::class, 'detail'])->name('persediaan.detail');
+    Route::resource('pemasok', PemasokController::class)->except(['show']);
+    });
+
     Route::resource('categories', CategoryController::class)->except(['show'])->middleware('can:manageCatalog');
     Route::resource('products', ProductController::class)->except(['show'])->middleware('can:manageCatalog');
 });

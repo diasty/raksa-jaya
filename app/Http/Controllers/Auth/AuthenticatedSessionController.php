@@ -44,12 +44,12 @@ class AuthenticatedSessionController extends Controller
 
         $request->session()->regenerate();
 
+        if ($request->user()->isAdmin() || $request->user()->isOwner()) {
+            return redirect()->route('admin.pembelian.index');
+        }
+
         if ($request->user()->hasAdminPanelRole()) {
-            return redirect()->intended(
-                $request->user()->isAdmin()
-                    ? route('admin.dashboard')
-                    : route('admin.sales.index'),
-            );
+            return redirect()->route('home');
         }
 
         return redirect()->intended(RouteServiceProvider::HOME);
@@ -69,11 +69,11 @@ class AuthenticatedSessionController extends Controller
 
         $request->session()->regenerate();
 
-        if ($request->user()->isAdmin()) {
-            return redirect()->intended(route('admin.dashboard'));
+        if ($request->user()->isAdmin() || $request->user()->isOwner()) {
+            return redirect()->route('admin.pembelian.index');
         }
 
-        return redirect()->intended(route('admin.sales.index'));
+        return redirect()->route('home');
     }
 
     /**

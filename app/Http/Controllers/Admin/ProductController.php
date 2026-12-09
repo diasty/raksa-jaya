@@ -4,6 +4,8 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\Category;
+use App\Models\DetailPembelian;
+use App\Models\DetailPenjualan;
 use App\Models\Product;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -219,6 +221,19 @@ class ProductController extends Controller
 
     public function destroy(Product $product): RedirectResponse
     {
+        $sudahDigunakanDalamPembelian = DetailPembelian::query()
+            ->where('produk_id', $product->id)
+            ->exists();
+        $sudahDigunakanDalamPenjualan = DetailPenjualan::query()
+            ->where('produk_id', $product->id)
+            ->exists();
+
+        if ($sudahDigunakanDalamPembelian || $sudahDigunakanDalamPenjualan) {
+            return redirect()
+                ->route('admin.products.index')
+                ->with('error', 'Produk tidak dapat dihapus karena sudah digunakan dalam transaksi pembelian atau penjualan. Nonaktifkan produk jika tidak lagi dijual.');
+        }
+
         $imagePaths = $product->images()->pluck('image_path')->all();
         if ($product->main_image_path) {
             $imagePaths[] = $product->main_image_path;
