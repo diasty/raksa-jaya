@@ -1,8 +1,14 @@
 <?php
 
 use App\Http\Controllers\Admin\CategoryController;
-use App\Http\Controllers\Admin\CompanyProfileController as AdminCompanyProfileController;
+use App\Http\Controllers\Admin\DashboardController;
+use App\Http\Controllers\Admin\LaporanOperasionalController;
 use App\Http\Controllers\Admin\ProductController;
+use App\Http\Controllers\Admin\PembelianController;
+use App\Http\Controllers\Admin\PemasokController;
+use App\Http\Controllers\Admin\PenjualanController;
+use App\Http\Controllers\Admin\PengaturanPajakController;
+use App\Http\Controllers\Admin\PersediaanController;
 use App\Http\Controllers\Auth\AuthenticatedSessionController;
 use App\Http\Controllers\Public\CatalogController;
 use App\Http\Controllers\Public\CatalogProductController;
@@ -51,16 +57,30 @@ Route::middleware('guest')->group(function () {
 });
 
 Route::prefix('admin')->name('admin.')->middleware(['auth', 'panel'])->group(function () {
-    Route::get('/', fn () => redirect()->route('admin.products.index'))->name('dashboard');
-    Route::get('company-profile', [AdminCompanyProfileController::class, 'edit'])
-        ->middleware('can:manageCatalog')
-        ->name('company-profile.edit');
-    Route::put('company-profile/image', [AdminCompanyProfileController::class, 'updateImage'])
-        ->middleware('can:manageCatalog')
-        ->name('company-profile.image.update');
-    Route::delete('company-profile/image', [AdminCompanyProfileController::class, 'removeImage'])
-        ->middleware('can:manageCatalog')
-        ->name('company-profile.image.destroy');
+    Route::get('/', DashboardController::class)->name('dashboard')->middleware('admin');
+
+    // Modul operasional baru: hanya Admin dan Owner.
+    Route::middleware('panel:admin,owner')->group(function () {
+    Route::get('/pembelian', [PembelianController::class, 'index'])->name('pembelian.index');
+    Route::get('/pembelian/create', [PembelianController::class, 'create'])->name('pembelian.create');
+    Route::post('/pembelian', [PembelianController::class, 'store'])->name('pembelian.store');
+    Route::get('/pembelian/{pembelian}', [PembelianController::class, 'show'])->name('pembelian.show');
+    Route::get('/pembelian/{pembelian}/edit', [PembelianController::class, 'edit'])->name('pembelian.edit');
+    Route::put('/pembelian/{pembelian}', [PembelianController::class, 'update'])->name('pembelian.update');
+    Route::delete('/pembelian/{pembelian}', [PembelianController::class, 'destroy'])->name('pembelian.destroy');
+    Route::get('/penjualan', [PenjualanController::class, 'index'])->name('penjualan.index');
+    Route::get('/penjualan/create', [PenjualanController::class, 'create'])->name('penjualan.create');
+    Route::post('/penjualan', [PenjualanController::class, 'store'])->name('penjualan.store');
+    Route::get('/penjualan/{penjualan}', [PenjualanController::class, 'show'])->name('penjualan.show');
+    Route::get('/pengaturan-pajak', [PengaturanPajakController::class, 'index'])->name('pengaturan-pajak.index')->middleware('can:manageTaxSettings');
+    Route::put('/pengaturan-pajak', [PengaturanPajakController::class, 'update'])->name('pengaturan-pajak.update')->middleware('can:manageTaxSettings');
+    Route::get('/laporan/laba-rugi', [LaporanOperasionalController::class, 'labaRugi'])->name('laporan.laba-rugi');
+    Route::get('/laporan/arus-kas', [LaporanOperasionalController::class, 'arusKas'])->name('laporan.arus-kas');
+    Route::get('/persediaan', [PersediaanController::class, 'index'])->name('persediaan.index');
+    Route::get('/persediaan/detail', [PersediaanController::class, 'detail'])->name('persediaan.detail');
+    Route::resource('pemasok', PemasokController::class)->except(['show']);
+    });
+
     Route::resource('categories', CategoryController::class)->except(['show'])->middleware('can:manageCatalog');
     Route::resource('products', ProductController::class)->except(['show'])->middleware('can:manageCatalog');
 });

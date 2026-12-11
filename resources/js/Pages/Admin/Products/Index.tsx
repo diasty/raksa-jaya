@@ -16,7 +16,7 @@ type Product = {
     is_featured: boolean;
 };
 
-type IndexProps = PageProps<{
+type IndexProps = Omit<PageProps<{
     products: {
         data: Product[];
         links: { url: string | null; label: string; active: boolean }[];
@@ -24,7 +24,9 @@ type IndexProps = PageProps<{
     };
     categories: { id: number; name: string }[];
     filters: { q: string; category_id: string; status: string };
-}>;
+}>, 'flash'> & {
+    flash?: { success?: string; error?: string };
+};
 
 export default function Index({ auth, flash, products, categories, filters }: IndexProps) {
     const [query, setQuery] = useState(filters.q);
@@ -64,6 +66,11 @@ export default function Index({ auth, flash, products, categories, filters }: In
     return (
         <AdminLayout user={auth.user} title="Produk">
             <FlashMessage flash={flash} />
+            {flash?.error && (
+                <div role="alert" className="mb-6 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800">
+                    {flash.error}
+                </div>
+            )}
             <div className="mb-6 flex flex-wrap items-end justify-between gap-4">
                 <div>
                     <h1 className="text-2xl font-bold text-slate-900">Produk</h1>

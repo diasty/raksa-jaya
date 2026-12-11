@@ -2,14 +2,19 @@ import { PropsWithChildren, ReactNode, useEffect, useState } from 'react';
 import { Head, Link } from '@inertiajs/react';
 import {
     Building2,
+    Calculator,
     ChevronDown,
     CircleDot,
     ExternalLink,
+    FileText,
+    LayoutDashboard,
     LogOut,
     Menu,
     Package,
     PanelLeftClose,
     PanelLeftOpen,
+    Percent,
+    Receipt,
     Tags,
     UserRound,
     X,
@@ -26,17 +31,24 @@ export default function AdminLayout({
     children,
 }: PropsWithChildren<{ user: User; title: string; children: ReactNode }>) {
     const isAdmin = user.role === 'admin';
-    const navGroups: NavGroup[] = isAdmin ? [
-        {
-            label: 'Profil',
-            icon: Building2,
+    const isOwner = user.role === 'owner';
+
+    const navGroups: NavGroup[] = [];
+
+    if (isAdmin) {
+        navGroups.push({
+            label: 'Dashboard',
+            icon: LayoutDashboard,
             items: [
-                { label: 'Foto Perusahaan', href: route('admin.company-profile.edit'), active: route().current('admin.company-profile.*'), icon: Building2 },
+                { label: 'Dashboard', href: route('admin.dashboard'), active: route().current('admin.dashboard'), icon: LayoutDashboard },
             ],
-        },
-        {
-            label: 'Katalog',
-            icon: Package,
+        });
+    }
+
+    if (isAdmin || isOwner) {
+        navGroups.push({
+            label: 'Katalog & Website',
+            icon: ExternalLink,
             items: [
                 { label: 'Kategori', href: route('admin.categories.index'), active: route().current('admin.categories.*'), icon: Tags },
                 { label: 'Produk', href: route('admin.products.index'), active: route().current('admin.products.*'), icon: Package },
@@ -44,9 +56,44 @@ export default function AdminLayout({
         },
     ] : [];
 
-    const home = route('admin.products.index');
+    if (isAdmin || isOwner) {
+        navGroups.push({
+            label: 'Pengadaan & Persediaan',
+            icon: Package,
+            items: [
+                { label: 'Pemasok', href: route('admin.pemasok.index'), active: route().current('admin.pemasok.*'), icon: Building2 },
+                { label: 'Pembelian', href: route('admin.pembelian.index'), active: route().current('admin.pembelian.*'), icon: Package },
+                { label: 'Persediaan', href: route('admin.persediaan.index'), active: route().current('admin.persediaan.*'), icon: Package },
+            ],
+        });
+    }
+
+    if (isAdmin || isOwner) {
+        navGroups.push({
+            label: 'Penjualan & Pelaporan',
+            icon: Receipt,
+            items: [
+                { label: 'Penjualan', href: route('admin.penjualan.index'), active: route().current('admin.penjualan.*'), icon: Receipt },
+                ...(isOwner ? [{ label: 'Pengaturan Pajak', href: route('admin.pengaturan-pajak.index'), active: route().current('admin.pengaturan-pajak.*'), icon: Percent }] : []),
+                { label: 'Laba Rugi', href: route('admin.laporan.laba-rugi'), active: route().current('admin.laporan.laba-rugi'), icon: Calculator },
+                { label: 'Arus Kas', href: route('admin.laporan.arus-kas'), active: route().current('admin.laporan.arus-kas'), icon: Wallet },
+            ],
+        });
+    }
+
+    const home = isOwner
+        ? route('admin.pembelian.index')
+        : isAdmin
+            ? route('admin.dashboard')
+            : route('home');
     const activeGroup = navGroups.find((group) => group.items.some((item) => item.active))?.label;
-    const roleLabel = isAdmin ? 'Super Admin' : 'Admin';
+    const roleLabel = {
+        admin: 'Super Admin',
+        owner: 'Owner',
+        sales: 'Staf Penjualan',
+        finance: 'Keuangan',
+        viewer: 'Viewer',
+    }[user.role];
     const [collapsed, setCollapsed] = useState(false);
     const [mobileOpen, setMobileOpen] = useState(false);
     const [openGroups, setOpenGroups] = useState<Record<string, boolean>>(() => Object.fromEntries(

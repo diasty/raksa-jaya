@@ -44,11 +44,15 @@ class AuthenticatedSessionController extends Controller
 
         $request->session()->regenerate();
 
-        return redirect()->intended(
-            $request->user()->isAdmin()
-                ? route('admin.products.index')
-                : route('home'),
-        );
+        if ($request->user()->isAdmin() || $request->user()->isOwner()) {
+            return redirect()->route('admin.pembelian.index');
+        }
+
+        if ($request->user()->hasAdminPanelRole()) {
+            return redirect()->route('home');
+        }
+
+        return redirect()->intended(RouteServiceProvider::HOME);
     }
 
     public function storeAdmin(LoginRequest $request): RedirectResponse
@@ -65,7 +69,11 @@ class AuthenticatedSessionController extends Controller
 
         $request->session()->regenerate();
 
-        return redirect()->intended(route('admin.products.index'));
+        if ($request->user()->isAdmin() || $request->user()->isOwner()) {
+            return redirect()->route('admin.pembelian.index');
+        }
+
+        return redirect()->route('home');
     }
 
     /**

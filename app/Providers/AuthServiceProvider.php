@@ -9,17 +9,12 @@ use Illuminate\Support\Facades\Gate;
 class AuthServiceProvider extends ServiceProvider
 {
     /**
-     * The model to policy mappings for the application.
-     *
-     * @var array<class-string, class-string>
-     */
-    protected $policies = [];
-
-    /**
      * Register any authentication / authorization services.
      */
     public function boot(): void
     {
-        Gate::define('manageCatalog', fn (User $user): bool => $user->isAdmin());
+        Gate::define('manageCatalog', fn (User $user): bool => $user->isAdmin() || $user->isOwner());
+        Gate::define('manageUsers', fn (User $user): bool => $user->isAdmin());
+        Gate::define('manageTaxSettings', fn (User $user): bool => $user->isOwner());
     }
 }

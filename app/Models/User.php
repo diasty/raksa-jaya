@@ -49,8 +49,13 @@ class User extends Authenticatable
         return $this->role === 'admin';
     }
 
+    public function isOwner(): bool
+    {
+        return $this->role === 'owner';
+    }
+
     public function hasAdminPanelRole(): bool
     {
-        return $this->isAdmin();
+        return in_array($this->role, ['admin', 'owner', 'sales', 'finance', 'viewer'], true);
     }
 }

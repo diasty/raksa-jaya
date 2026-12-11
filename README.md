@@ -82,20 +82,12 @@ To insert the example Lenovo LOQ 17IAX10 catalog item, run `php artisan db:seed 
 
 For Laragon, set the site's document root to the project's `public` directory when possible. A root rewrite is also included for local virtual hosts that still point to the project directory.
 
-## Ruang lingkup aplikasi
+## Modul operasional
 
-Aplikasi hanya menyediakan company profile, katalog produk publik, login admin, reset password, serta manajemen kategori dan produk. Modul dashboard, transaksi penjualan, keuangan, dan pajak tidak tersedia.
+Panel operasional tersedia di `/admin/login` untuk Admin dan Owner. Modulnya mencakup Pemasok, Pembelian, Persediaan, Penjualan, Pengaturan Pajak, serta laporan Laba Rugi dan Arus Kas. Katalog publik dan pengelolaan produk tetap memakai tabel `products`, `categories`, dan `product_images`.
 
-### Pemeriksaan
+Pembelian mencatat pemasok dan rincian barang katalog maupun barang khusus. Persediaan dihitung dari sisa stok detail pembelian. Penjualan mengambil sumber stok dari rincian pembelian dan menyimpan snapshot tarif pajak transaksi. Penjualan dan pembelian dicatat sebagai pembayaran penuh pada tanggal transaksi sesuai asumsi sistem.
 
-Jalankan tes katalog dan autentikasi pada database tes terisolasi:
+Admin dapat mengelola modul operasional dan laporan. Owner memiliki akses yang sama serta dapat mengubah tarif PPN dan PPh Final; perubahan tarif berlaku untuk transaksi berikutnya. Laporan operasional menggunakan data pembelian dan penjualan, tanpa bergantung pada modul keuangan lama.
 
-```bash
-php artisan test --filter='(AdminPanelTest|ProductCrudTest|CatalogTest|PublicPagesTest|AuthenticationTest|PasswordResetTest)'
-```
-3. Buat item katalog dan item bebas sesuai izin, isi diskon, biaya tambahan dan HPP. Ubah nama/harga katalog setelah transaksi disimpan, lalu pastikan snapshot transaksi tidak berubah. Coba simpan transaksi dengan HPP kosong dan pastikan laporan menampilkan status sementara.
-4. Konfirmasi transaksi, catat pembayaran parsial berulang, klik simpan ulang dengan kunci permintaan yang sama, lalu lunasi. Pastikan pembayaran tidak ganda dan tidak dapat melebihi saldo.
-5. Catat retur/koreksi dengan alasan; pastikan nota kredit dan audit trail tersimpan, bukan hard delete, dan retur mengurangi penjualan pada tanggal nota kredit.
-6. Unggah dokumen PDF/JPG/PNG. Pastikan file berada di disk privat, dapat diunduh oleh role yang berwenang, dan ditolak untuk role lain serta tipe/ukuran yang tidak valid.
-7. Catat biaya dan data pajak fiktif dengan status pending/verified/reconciled. Uji periode berlaku, konfigurasi non-PKP, bukti pemungutan instansi, serta angka pecahan/pembulatan. Pastikan tidak ada perhitungan pajak otomatis atau filing eksternal.
-8. Bandingkan penjualan, pembayaran masuk, piutang, HPP, biaya, dan arus kas pada periode yang sama. Pastikan laporan tidak menggandakan angka karena beberapa item, pembayaran, atau baris pajak; uji cetak dan ekspor CSV/XLSX dengan filter yang sama.
+Untuk pemeriksaan frontend, jalankan `npm run build`. Untuk pemeriksaan route, jalankan `php artisan route:list`.
