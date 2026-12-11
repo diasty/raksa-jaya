@@ -49,23 +49,8 @@ class User extends Authenticatable
         return $this->role === 'admin';
     }
 
-    public function isSales(): bool
-    {
-        return $this->role === 'sales';
-    }
-
-    public function isFinance(): bool
-    {
-        return $this->role === 'finance';
-    }
-
-    public function isViewer(): bool
-    {
-        return $this->role === 'viewer';
-    }
-
     public function hasAdminPanelRole(): bool
     {
-        return in_array($this->role, ['admin', 'sales', 'finance', 'viewer'], true);
+        return $this->isAdmin();
     }
 }

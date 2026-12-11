@@ -82,37 +82,17 @@ To insert the example Lenovo LOQ 17IAX10 catalog item, run `php artisan db:seed 
 
 For Laragon, set the site's document root to the project's `public` directory when possible. A root rewrite is also included for local virtual hosts that still point to the project directory.
 
-## Transaksi penjualan
+## Ruang lingkup aplikasi
 
-Fitur transaksi tersedia hanya di panel admin pada **Transaksi** (`/admin/sales`). Setelah deploy, jalankan `php artisan migrate`. Catatan `E-KATALOG` dimasukkan manual oleh staf berdasarkan dokumen yang benar; fitur ini tidak terhubung ke API atau sinkronisasi platform. Website publik tetap katalog/profil tanpa checkout.
+Aplikasi hanya menyediakan company profile, katalog produk publik, login admin, reset password, serta manajemen kategori dan produk. Modul dashboard, transaksi penjualan, keuangan, dan pajak tidak tersedia.
 
-Draft dapat diubah sebelum dikonfirmasi. Sesudah konfirmasi, koreksi dan retur dicatat sebagai nota kredit; pembayaran parsial, verifikasi, status pemenuhan, HPP, serta audit trail disimpan terpisah. HPP tidak diambil dari harga katalog dan laporan laba harus dianggap sementara selama biaya item belum lengkap. Pajak dicatat manual per transaksi dan bukan penetapan tarif otomatis.
+### Pemeriksaan
 
-Dokumen pendukung disimpan di `storage/app/private/sales` dan hanya dapat diunduh melalui rute admin terotorisasi. Invoice, kuitansi, dan ringkasan laporan menyediakan tindakan **Cetak / Simpan sebagai PDF** pada dialog cetak browser. Identitas cetak dapat diatur lewat `SALES_COMPANY_NAME`, `SALES_COMPANY_ADDRESS`, dan `SALES_COMPANY_CONTACT` pada `.env`.
+Jalankan tes katalog dan autentikasi pada database tes terisolasi:
 
-## Peran panel
-
-- **Admin**: mengelola seluruh dashboard, katalog, produk, kategori, dan transaksi.
-- **Staf Penjualan** (`sales`): membuat, melihat transaksi yang dibuatnya, mengubah draft, mengonfirmasi, membatalkan, mengelola pemenuhan, serta dokumen transaksinya.
-- **Keuangan** (`finance`): melihat transaksi, mencatat/memverifikasi pembayaran, membuat koreksi dan nota kredit, serta mengakses laporan/dokumen keuangan.
-- **Viewer** (`viewer`): hanya melihat dashboard dan ekspor laporan agregat yang diizinkan; tidak dapat membuka daftar/detail pelanggan, pembayaran, biaya, HPP, dokumen, atau data pajak rinci.
-
-Aturan ditegakkan di server melalui middleware, Gate, dan `SalesTransactionPolicy`; menyembunyikan navigasi bukan kontrol akses. Role tidak dapat ditambahkan melalui registrasi publik.
-
-## Keuangan dan pajak
-
-Submenu Admin mencakup Dashboard > Ringkasan; Transaksi > Semua, Manual, E-Katalog, Pembayaran & Piutang, Retur/Koreksi; Keuangan > Biaya, HPP, Ringkasan Laba, Arus Kas, Laporan per Periode; dan Pajak > Pengaturan, Rekap PPN/PPh, Bukti Potong/Pungut, Rekonsiliasi. Staf Penjualan hanya melihat transaksi sesuai kewenangan; Viewer hanya memperoleh laporan agregat. Halaman transaksi, biaya, HPP, pajak rinci, cetak, ekspor, dan dokumen tetap dilindungi di server.
-
-Laporan modul ini merupakan laporan operasional sederhana. HPP, biaya, pembayaran, atau pajak yang belum lengkap ditandai **PERHITUNGAN SEMENTARA**. PPN tidak otomatis dihitung atau dikurangkan sebagai laba, PPh badan/PPh Final tidak otomatis diasumsikan, dan tidak ada integrasi DJP atau filing otomatis. Konfigurasi dan aturan pajak harus diverifikasi personel berwenang berdasarkan ketentuan yang dikonsultasikan dengan akuntan/konsultan pajak. Role tidak dapat ditambahkan melalui registrasi publik.
-
-### Pemeriksaan modul transaksi dan keuangan
-
-Jalankan tes terfokus dengan `php artisan test tests/Feature/Admin/SalesTransactionTest.php tests/Feature/Admin/FinanceTest.php` pada database tes terisolasi. Tes memakai data fiktif dan transaksi database; jangan mengarahkan konfigurasi PHPUnit ke database produksi.
-
-Checklist manual setelah login:
-
-1. Masuk sebagai Admin, Staf Penjualan, Keuangan, dan Viewer. Pastikan masing-masing hanya melihat menu yang sesuai; Viewer tidak dapat membuka URL daftar transaksi, pembayaran, biaya, HPP, dokumen, atau pajak rinci secara langsung.
-2. Buat transaksi MANUAL dan E-KATALOG dari dokumen fiktif, periksa nomor internal unik dan nomor eksternal terpisah; coba referensi eksternal duplikat pada kanal yang sama.
+```bash
+php artisan test --filter='(AdminPanelTest|ProductCrudTest|CatalogTest|PublicPagesTest|AuthenticationTest|PasswordResetTest)'
+```
 3. Buat item katalog dan item bebas sesuai izin, isi diskon, biaya tambahan dan HPP. Ubah nama/harga katalog setelah transaksi disimpan, lalu pastikan snapshot transaksi tidak berubah. Coba simpan transaksi dengan HPP kosong dan pastikan laporan menampilkan status sementara.
 4. Konfirmasi transaksi, catat pembayaran parsial berulang, klik simpan ulang dengan kunci permintaan yang sama, lalu lunasi. Pastikan pembayaran tidak ganda dan tidak dapat melebihi saldo.
 5. Catat retur/koreksi dengan alasan; pastikan nota kredit dan audit trail tersimpan, bukan hard delete, dan retur mengurangi penjualan pada tanggal nota kredit.

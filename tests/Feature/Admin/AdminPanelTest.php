@@ -24,32 +24,7 @@ class AdminPanelTest extends TestCase
 
         $this->actingAs(User::factory()->admin()->create())
             ->get(route('admin.dashboard'))
-            ->assertOk()
-            ->assertInertia(fn ($page) => $page->component('Admin/Dashboard'));
-    }
-
-    public function test_dashboard_shows_all_requested_catalog_counts(): void
-    {
-        $category = Category::factory()->create();
-        Category::factory()->create();
-        Product::factory()->create([
-            'category_id' => $category->id,
-            'is_active' => true,
-            'ekatalog_url' => null,
-        ]);
-        Product::factory()->inactive()->create([
-            'category_id' => $category->id,
-            'ekatalog_url' => 'https://example.com/catalog-item',
-        ]);
-
-        $this->actingAs(User::factory()->admin()->create())
-            ->get(route('admin.dashboard'))
-            ->assertInertia(fn ($page) => $page
-                ->component('Admin/Dashboard')
-                ->where('stats.categories', 2)
-                ->where('stats.products', 2)
-                ->where('stats.activeProducts', 1)
-                ->where('stats.productsWithoutEkatalog', 1));
+            ->assertRedirect(route('admin.products.index'));
     }
 
     public function test_admin_product_list_supports_search_filters_and_pagination(): void
@@ -106,7 +81,7 @@ class AdminPanelTest extends TestCase
         $this->post(route('admin.login.store'), [
             'email' => $admin->email,
             'password' => 'password',
-        ])->assertRedirect(route('admin.dashboard'));
+        ])->assertRedirect(route('admin.products.index'));
 
         $this->assertAuthenticatedAs($admin);
     }

@@ -44,22 +44,18 @@ class AuthenticatedSessionController extends Controller
 
         $request->session()->regenerate();
 
-        if ($request->user()->hasAdminPanelRole()) {
-            return redirect()->intended(
-                $request->user()->isAdmin()
-                    ? route('admin.dashboard')
-                    : route('admin.sales.index'),
-            );
-        }
-
-        return redirect()->intended(RouteServiceProvider::HOME);
+        return redirect()->intended(
+            $request->user()->isAdmin()
+                ? route('admin.products.index')
+                : route('home'),
+        );
     }
 
     public function storeAdmin(LoginRequest $request): RedirectResponse
     {
         $request->authenticate();
 
-        if (! $request->user()->hasAdminPanelRole()) {
+        if (! $request->user()->isAdmin()) {
             Auth::guard('web')->logout();
 
             throw ValidationException::withMessages([
@@ -69,11 +65,7 @@ class AuthenticatedSessionController extends Controller
 
         $request->session()->regenerate();
 
-        if ($request->user()->isAdmin()) {
-            return redirect()->intended(route('admin.dashboard'));
-        }
-
-        return redirect()->intended(route('admin.sales.index'));
+        return redirect()->intended(route('admin.products.index'));
     }
 
     /**
@@ -87,6 +79,6 @@ class AuthenticatedSessionController extends Controller
 
         $request->session()->regenerateToken();
 
-        return redirect('/');
+        return redirect()->route('admin.login');
     }
 }

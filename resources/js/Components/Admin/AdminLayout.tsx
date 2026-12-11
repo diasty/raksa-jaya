@@ -1,30 +1,17 @@
 import { PropsWithChildren, ReactNode, useEffect, useState } from 'react';
 import { Head, Link } from '@inertiajs/react';
 import {
-    Banknote,
     Building2,
-    Calculator,
-    CalendarDays,
     ChevronDown,
     CircleDot,
-    ClipboardCheck,
-    CreditCard,
     ExternalLink,
-    FileText,
-    Landmark,
-    LayoutDashboard,
     LogOut,
     Menu,
     Package,
     PanelLeftClose,
     PanelLeftOpen,
-    Percent,
-    Receipt,
-    RotateCcw,
     Tags,
-    TrendingUp,
     UserRound,
-    Wallet,
     X,
 } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
@@ -39,124 +26,27 @@ export default function AdminLayout({
     children,
 }: PropsWithChildren<{ user: User; title: string; children: ReactNode }>) {
     const isAdmin = user.role === 'admin';
-    const canManageTransactions = ['admin', 'sales', 'finance'].includes(user.role);
-    const canManageFinance = ['admin', 'finance'].includes(user.role);
-    const canViewFinance = ['admin', 'finance', 'viewer'].includes(user.role);
-    const query = typeof window === 'undefined' ? new URLSearchParams() : new URLSearchParams(window.location.search);
-    const selectedChannel = query.get('channel');
-    const selectedCreditType = query.get('credit_type');
-
-    const navGroups: NavGroup[] = [];
-
-    if (isAdmin || canViewFinance) {
-        navGroups.push({
-            label: 'Dashboard',
-            icon: LayoutDashboard,
+    const navGroups: NavGroup[] = isAdmin ? [
+        {
+            label: 'Profil',
+            icon: Building2,
             items: [
-                ...(isAdmin ? [{
-                    label: 'Dashboard',
-                    href: route('admin.dashboard'),
-                    active: route().current('admin.dashboard'),
-                    icon: LayoutDashboard,
-                }] : []),
-                ...(canViewFinance ? [{
-                    label: 'Ringkasan',
-                    href: route('admin.finance.dashboard'),
-                    active: route().current('admin.finance.dashboard'),
-                    icon: TrendingUp,
-                }] : []),
+                { label: 'Foto Perusahaan', href: route('admin.company-profile.edit'), active: route().current('admin.company-profile.*'), icon: Building2 },
             ],
-        });
-    }
-
-    if (canManageTransactions) {
-        navGroups.push({
-            label: 'Transaksi',
-            icon: Receipt,
-            items: [
-                {
-                    label: 'Semua Transaksi',
-                    href: route('admin.sales.index'),
-                    active: route().current('admin.sales.index') && !selectedChannel && !selectedCreditType,
-                    icon: Receipt,
-                },
-                {
-                    label: 'Transaksi Manual',
-                    href: route('admin.sales.index', { channel: 'manual' }),
-                    active: route().current('admin.sales.index') && selectedChannel === 'manual',
-                    icon: FileText,
-                },
-                {
-                    label: 'Transaksi E-Katalog',
-                    href: route('admin.sales.index', { channel: 'ekatalog' }),
-                    active: route().current('admin.sales.index') && selectedChannel === 'ekatalog',
-                    icon: ClipboardCheck,
-                },
-                ...(canManageFinance ? [{
-                    label: 'Pembayaran & Piutang',
-                    href: route('admin.sales.payments'),
-                    active: route().current('admin.sales.payments'),
-                    icon: CreditCard,
-                }] : []),
-                {
-                    label: 'Retur/Koreksi',
-                    href: route('admin.sales.index', { credit_type: 'return' }),
-                    active: route().current('admin.sales.index') && !!selectedCreditType,
-                    icon: RotateCcw,
-                },
-            ],
-        });
-    }
-
-    if (canViewFinance) {
-        navGroups.push({
-            label: 'Keuangan',
-            icon: Wallet,
-            items: [
-                ...(canManageFinance ? [
-                    { label: 'Biaya', href: route('admin.finance.expenses'), active: route().current('admin.finance.expenses'), icon: Banknote },
-                    { label: 'HPP', href: route('admin.finance.cogs'), active: route().current('admin.finance.cogs'), icon: Calculator },
-                ] : []),
-                { label: 'Ringkasan Laba', href: route('admin.finance.profit'), active: route().current('admin.finance.profit'), icon: TrendingUp },
-                { label: 'Arus Kas', href: route('admin.finance.cash'), active: route().current('admin.finance.cash'), icon: Wallet },
-                { label: 'Laporan per Periode', href: route('admin.finance.period'), active: route().current('admin.finance.period'), icon: CalendarDays },
-            ],
-        });
-    }
-
-    if (canManageFinance) {
-        navGroups.push({
-            label: 'Pajak',
-            icon: Landmark,
-            items: [
-                { label: 'Pengaturan Pajak', href: route('admin.finance.tax.section', { section: 'settings' }), active: route().current('admin.finance.tax.section', { section: 'settings' }) || route().current('admin.finance.tax'), icon: Landmark },
-                { label: 'Rekap PPN', href: route('admin.finance.tax.section', { section: 'vat' }), active: route().current('admin.finance.tax.section', { section: 'vat' }), icon: Percent },
-                { label: 'Rekap PPh', href: route('admin.finance.tax.section', { section: 'pph' }), active: route().current('admin.finance.tax.section', { section: 'pph' }), icon: Receipt },
-                { label: 'Bukti Potong/Pungut', href: route('admin.finance.tax.section', { section: 'withholding' }), active: route().current('admin.finance.tax.section', { section: 'withholding' }), icon: FileText },
-                { label: 'Rekonsiliasi', href: route('admin.finance.tax.section', { section: 'reconciliation' }), active: route().current('admin.finance.tax.section', { section: 'reconciliation' }), icon: ClipboardCheck },
-            ],
-        });
-    }
-
-    if (isAdmin) {
-        navGroups.push({
+        },
+        {
             label: 'Katalog',
             icon: Package,
             items: [
                 { label: 'Kategori', href: route('admin.categories.index'), active: route().current('admin.categories.*'), icon: Tags },
                 { label: 'Produk', href: route('admin.products.index'), active: route().current('admin.products.*'), icon: Package },
             ],
-        });
-    }
+        },
+    ] : [];
 
-    const home = isAdmin ? route('admin.dashboard') : canManageTransactions ? route('admin.sales.index') : route('admin.finance.dashboard');
+    const home = route('admin.products.index');
     const activeGroup = navGroups.find((group) => group.items.some((item) => item.active))?.label;
-    const roleLabel = {
-        admin: 'Super Admin',
-        sales: 'Staf Penjualan',
-        finance: 'Keuangan',
-        viewer: 'Viewer',
-    }[user.role];
+    const roleLabel = isAdmin ? 'Super Admin' : 'Admin';
     const [collapsed, setCollapsed] = useState(false);
     const [mobileOpen, setMobileOpen] = useState(false);
     const [openGroups, setOpenGroups] = useState<Record<string, boolean>>(() => Object.fromEntries(
