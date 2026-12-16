@@ -17,6 +17,7 @@ import {
     Receipt,
     Tags,
     UserRound,
+    Wallet,
     X,
 } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
@@ -35,7 +36,7 @@ export default function AdminLayout({
 
     const navGroups: NavGroup[] = [];
 
-    if (isAdmin) {
+    if (isAdmin || isOwner) {
         navGroups.push({
             label: 'Dashboard',
             icon: LayoutDashboard,
@@ -53,8 +54,8 @@ export default function AdminLayout({
                 { label: 'Kategori', href: route('admin.categories.index'), active: route().current('admin.categories.*'), icon: Tags },
                 { label: 'Produk', href: route('admin.products.index'), active: route().current('admin.products.*'), icon: Package },
             ],
-        },
-    ] : [];
+        });
+    }
 
     if (isAdmin || isOwner) {
         navGroups.push({
@@ -81,11 +82,7 @@ export default function AdminLayout({
         });
     }
 
-    const home = isOwner
-        ? route('admin.pembelian.index')
-        : isAdmin
-            ? route('admin.dashboard')
-            : route('home');
+    const home = isAdmin || isOwner ? route('admin.dashboard') : route('home');
     const activeGroup = navGroups.find((group) => group.items.some((item) => item.active))?.label;
     const roleLabel = {
         admin: 'Super Admin',

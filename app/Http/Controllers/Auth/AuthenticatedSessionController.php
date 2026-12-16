@@ -45,7 +45,7 @@ class AuthenticatedSessionController extends Controller
         $request->session()->regenerate();
 
         if ($request->user()->isAdmin() || $request->user()->isOwner()) {
-            return redirect()->route('admin.pembelian.index');
+            return redirect()->route('admin.dashboard');
         }
 
         if ($request->user()->hasAdminPanelRole()) {
@@ -59,7 +59,7 @@ class AuthenticatedSessionController extends Controller
     {
         $request->authenticate();
 
-        if (! $request->user()->isAdmin()) {
+        if (! $request->user()->hasAdminPanelRole()) {
             Auth::guard('web')->logout();
 
             throw ValidationException::withMessages([
@@ -70,7 +70,7 @@ class AuthenticatedSessionController extends Controller
         $request->session()->regenerate();
 
         if ($request->user()->isAdmin() || $request->user()->isOwner()) {
-            return redirect()->route('admin.pembelian.index');
+            return redirect()->route('admin.dashboard');
         }
 
         return redirect()->route('home');

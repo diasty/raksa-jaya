@@ -10,7 +10,9 @@ class EnsureUserIsAdmin
 {
     public function handle(Request $request, Closure $next): Response
     {
-        abort_unless($request->user()?->isAdmin(), 403);
+        $user = $request->user();
+
+        abort_unless($user?->isAdmin() || $user?->isOwner(), 403);
 
         return $next($request);
     }

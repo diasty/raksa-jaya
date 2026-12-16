@@ -85,7 +85,7 @@ Route::prefix('admin')->name('admin.')->middleware(['auth', 'panel'])->group(fun
     Route::resource('products', ProductController::class)->except(['show'])->middleware('can:manageCatalog');
 });
 
-Route::get('/dashboard', fn () => redirect()->route('admin.products.index'))
+Route::get('/dashboard', fn () => redirect()->route('admin.dashboard'))
     ->middleware('auth')
     ->name('dashboard');
 
